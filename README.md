@@ -10,6 +10,8 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/HuggingFace-Levier--IA%2FDeepSeek--V4.1--Flash--1214--DERISKED--XENO-yellow)](https://huggingface.co/Levier-IA/DeepSeek-V4.1-Flash-1214-DERISKED-XENO)
 
+> **Standalone 1× DGX Spark (`1.55 bpw`, `TP=1`):** [`Levier-IA/DeepSeek-V4.1-Flash-XENO-One-DGX-Spark`](https://github.com/Levier-IA/DeepSeek-V4.1-Flash-XENO-One-DGX-Spark) · [`🤗 DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO`](https://huggingface.co/Levier-IA/DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO)
+
 ![Certified 2x DGX Spark GB10 XNF8 MT bandwidth, 4-way Mia comparison, Mode A Dual-Spark Simultané throughput, and prefill efficiency](benchmarks/hero_deepseek_xeno_tp2_gb10.png)
 
 ---
