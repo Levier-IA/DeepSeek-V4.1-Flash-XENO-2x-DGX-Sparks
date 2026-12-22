@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Copy this file to scripts/local.sh and fill in your 2x DGX Spark cluster details.
+# Never commit scripts/local.sh to version control.
+
+# SSH target for rank-1 worker node (e.g. "<user>@<worker-tailscale-or-lan-ip>")
+WORKER="user@10.0.0.2"
+
+# Direct 200 GbE RoCEv2 peer IP of the worker node
+FABRIC_PEER="10.0.0.2"
+
+# Docker image built with TensorFold dsv41 + XNT1/XNF8 support
+IMAGE="levier/tensorfold-dsv41-xeno:v1"
+
+# Model directory (identical path or override WORKER_MODEL_DIR separately)
+MODEL_DIR="$HOME/models/hf/DeepSeek-V4.1-Flash-1214-DERISKED-XENO"
+WORKER_MODEL_DIR="$MODEL_DIR"
+
+# 196.6B Engram XNF8 shard directories (O_DIRECT io_uring)
+HEAD_ENGRAM_DIR="$MODEL_DIR/engram"
+WORKER_ENGRAM_DIR="$WORKER_MODEL_DIR/engram"
+
+# Sanitized 4-slot Sidecar Surgeon directory (no .npz files)
+SIDECAR_PATH="$MODEL_DIR/sidecars"
+WORKER_SIDECAR_PATH="$WORKER_MODEL_DIR/sidecars"
+
+# Serving configuration
+SERVED_NAME="DeepSeek-V4.1-Flash-1214-DERISKED-XENO"
+PORT=8888
+CONTEXT=1048576
+POOL_TOKENS=1048576
+PARALLEL=4
+CONTAINER_NAME="dsv41-xeno-tp2"
+
+# Zero-disk vision encoder sidecar (streams model-00041.safetensors.xnt)
+VISION=1
+VISION_PORT=18950

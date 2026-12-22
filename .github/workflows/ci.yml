@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install numpy pytest safetensors
+
+      - name: Build and test XNF8 C99 lossless FP8+UE8M0 codec
+        run: |
+          gcc -O3 -std=c99 -Wall -Wextra -Werror -fPIC -shared xeno/core/xeno_fp8.c -o xeno/core/libxeno_fp8.so -lpthread
+          gcc -O3 -std=c99 -Wall -Wextra -Werror -Ixeno/core xeno/cli/xeno_xnf8.c xeno/core/xeno_fp8.c -o /tmp/xeno-xnf8 -lpthread
+          gcc -O3 -std=c99 -Wall -Wextra -Werror -Ixeno/core xeno/tests/test_xnf8.c xeno/core/xeno_fp8.c -o /tmp/test_xnf8 -lpthread
+          /tmp/test_xnf8
+          PYTHONPATH=xeno python3 -m pytest xeno/tests/test_xnf8_python.py -q
+
+      - name: Shell syntax check
+        run: |
+          bash -n start.sh stop.sh switch-levier-model.sh
+
+      - name: Python compile check
+        run: |
+          find . -name '*.py' -not -path './.git/*' -print0 | xargs -0 -r python3 -m py_compile
+
+      - name: Sidecar unit tests (CPU-only)
+        run: |
+          python3 -m pytest sidecar/tests -q
+
+      - name: Public repository sanitization check
+        run: |
+          set -euo pipefail
+          BAD_FILES="$(find . -not -path './.git/*' \( -name '*.npz' -o -name '*.safetensors' -o -name '*.xnt' -o -name '*.xnf8' -o -name '*.key' -o -name '*.pem' \))"
+          if [[ -n "$BAD_FILES" ]]; then
+            echo "Forbidden binary/weight/key files found:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+          if grep -rnE '(100\.105\.|100\.116\.|id_spark|tskey-|sparks-1|sparks-2|spark-1)' \
+              --exclude-dir=.git --exclude=ci.yml .; then
+            echo "Sanitization check failed: private IP, hostname, or SSH key reference found."
+            exit 1
+          fi
+          if grep -rnE '(ghp_|hf_[A-Za-z0-9]{20,})' \
+              --exclude-dir=.git --exclude=ci.yml .; then
+            echo "Sanitization check failed: token pattern found."
+            exit 1
+          fi
+          echo "Sanitization check passed."

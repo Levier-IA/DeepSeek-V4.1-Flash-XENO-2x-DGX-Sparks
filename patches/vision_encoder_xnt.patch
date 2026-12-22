@@ -1,0 +1,78 @@
+diff --git a/tools/vision/vision_encoder.py b/tools/vision/vision_encoder.py
+index b659d06..33d14b1 100644
+--- a/tools/vision/vision_encoder.py
++++ b/tools/vision/vision_encoder.py
+@@ -182,10 +182,70 @@ def load():
+     loaded = 0
+     for f in sorted({idx[k] for k in want}):
+         shard_path = os.path.join(a.model, f)
++        xnt_path = shard_path + ".xnt"
++        want_here = [k for k in want if idx[k] == f]
++        if not os.path.exists(shard_path) and os.path.exists(xnt_path):
++            import ctypes as _ct
++            class _XntStats(_ct.Structure):
++                _fields_ = [
++                    ("status", _ct.c_int32), ("n_tensors", _ct.c_uint32),
++                    ("n_bf16_tensors", _ct.c_uint32), ("n_launches", _ct.c_uint32),
++                    ("n_blocks", _ct.c_uint64), ("raw_bytes", _ct.c_uint64),
++                    ("comp_bytes", _ct.c_uint64), ("parse_ms", _ct.c_double),
++                    ("h2d_ms", _ct.c_double), ("kernel_ms", _ct.c_double),
++                    ("d2h_ms", _ct.c_double), ("total_ms", _ct.c_double),
++                    ("used_zero_copy", _ct.c_int32),
++                ]
++            _CB = _ct.CFUNCTYPE(
++                _ct.c_int, _ct.c_void_p, _ct.c_char_p, _ct.c_char_p,
++                _ct.POINTER(_ct.c_int64), _ct.c_int, _ct.c_void_p, _ct.c_size_t, _ct.c_char_p
++            )
++            _lib = _ct.CDLL("/opt/tensorfold/lib/libxeno_xnt_cuda_v3.so")
++            _lib.xeno_xnt_stream_shard_file.argtypes = [
++                _ct.c_char_p, _ct.c_int, _CB, _ct.c_void_p, _ct.POINTER(_XntStats)
++            ]
++            _lib.xeno_xnt_stream_shard_file.restype = _ct.c_int
++            _want_set = set(want_here)
++            _err = []
++            def _on_t(_ctx, name, dtype, shape, ndim, data_ptr, nbytes, _sha):
++                nonlocal loaded
++                try:
++                    k = name.decode("utf-8")
++                    if k not in _want_set:
++                        return 0
++                    sh = tuple(int(shape[i]) for i in range(ndim))
++                    dt_s = dtype.decode("utf-8")
++                    _dt_map = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}
++                    dt = _dt_map[dt_s]
++                    raw_b = bytearray((_ct.c_char * nbytes).from_address(data_ptr))
++                    t = torch.frombuffer(raw_b, dtype=dt).reshape(sh)
++                    if k in targets:
++                        dst = targets[k]
++                        if tuple(t.shape) != tuple(dst.shape):
++                            raise RuntimeError(f"vision tensor {k} shape mismatch: {tuple(t.shape)} vs {tuple(dst.shape)}")
++                        with torch.no_grad():
++                            dst.copy_(t, non_blocking=False)
++                    else:
++                        delim[k] = t.to("cuda", torch.bfloat16)
++                    del t, raw_b
++                    loaded += 1
++                    return 0
++                except Exception as exc:
++                    _err.append(exc)
++                    return -1
++            _st = _XntStats()
++            _cb = _CB(_on_t)
++            _rc = _lib.xeno_xnt_stream_shard_file(xnt_path.encode("utf-8"), 0, _cb, None, _ct.byref(_st))
++            if hasattr(_lib, "xeno_xnt_cuda_v3_cleanup"):
++                _lib.xeno_xnt_cuda_v3_cleanup()
++            if _err:
++                raise _err[0]
++            if _rc != 0:
++                raise RuntimeError(f"xeno_xnt_stream_shard_file failed rc={_rc} on {xnt_path}")
++            _drop_page_cache(xnt_path)
++            continue
+         with safe_open(shard_path, framework="pt", device="cpu") as h:
+-            for k in want:
+-                if idx[k] != f:
+-                    continue
++            for k in want_here:
+                 t = h.get_tensor(k)
+                 if k in targets:
+                     dst = targets[k]
