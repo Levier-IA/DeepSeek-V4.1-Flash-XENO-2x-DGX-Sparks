@@ -1,0 +1,1523 @@
+{
+  "schema": "levier-certified-mode-a-dual-spark-bench-v1",
+  "verified_at_utc": "2026-12-22T05:33:15Z",
+  "topology": "mode-a-dual-spark-simultaneous",
+  "head_model": "Qwen4-35B-A3B-XENO-v7e4 (1x DGX Spark, 512K ctx)",
+  "worker_model": "DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO (1x DGX Spark, 1.55 bpw, 512K ctx)",
+  "gate_2": {
+    "status": "PASS",
+    "simultaneous_serving_verified": true,
+    "sparkdash_supervision": {
+      "head_node": {
+        "status": "serving",
+        "launcher_id": "qwen4-35b-a3b-xeno-v7e4-1x-spark-bff3ab",
+        "model_id": "Qwen4-35B-A3B-XENO-v7e4",
+        "context_length": 524288,
+        "oom_killed": false,
+        "restarts": 0
+      },
+      "worker_node": {
+        "status": "serving",
+        "launcher_id": "deepseek-v4-1-flash-1214-derisked-one-sp-b2323d",
+        "model_id": "DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO",
+        "context_length": 524288,
+        "oom_killed": false,
+        "restarts": 0
+      }
+    },
+    "head_node_qwen4_primary_sweep": {
+      "1": {
+        "concurrency": 1,
+        "wall_s": 5.539,
+        "total_tokens": 256,
+        "aggregate_tok_s": 46.21,
+        "per_stream_tok_s": 47.68,
+        "median_ttft_s": 0.168,
+        "errors": 0,
+        "error_samples": [],
+        "phase": "primary_sweep"
+      },
+      "2": {
+        "concurrency": 2,
+        "wall_s": 6.108,
+        "total_tokens": 512,
+        "aggregate_tok_s": 83.82,
+        "per_stream_tok_s": 43.16,
+        "median_ttft_s": 0.113,
+        "errors": 0,
+        "error_samples": [],
+        "phase": "primary_sweep"
+      },
+      "4": {
+        "concurrency": 4,
+        "wall_s": 9.206,
+        "total_tokens": 1024,
+        "aggregate_tok_s": 111.24,
+        "per_stream_tok_s": 29.74,
+        "median_ttft_s": 0.137,
+        "errors": 0,
+        "error_samples": [],
+        "phase": "primary_sweep"
+      },
+      "8": {
+        "concurrency": 8,
+        "wall_s": 10.268,
+        "total_tokens": 2048,
+        "aggregate_tok_s": 199.45,
+        "per_stream_tok_s": 27.71,
+        "median_ttft_s": 0.224,
+        "errors": 0,
+        "error_samples": [],
+        "phase": "primary_sweep"
+      }
+    },
+    "head_node_qwen4_total_errors": 0,
+    "worker_node_dsv41_onespark": {
+      "smoke_rc": 0,
+      "tool_json_array": {
+        "pass": true,
+        "args": {
+          "doc_id": 77,
+          "tags": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        },
+        "raw": {
+          "id": "call_531ccb2349066321ac6c763e",
+          "type": "function",
+          "function": {
+            "name": "set_tags",
+            "arguments": "{\"doc_id\":77,\"tags\":[\"alpha\",\"beta\",\"gamma\"]}"
+          }
+        }
+      },
+      "vision_red_png": {
+        "pass": true,
+        "reply": "Red",
+        "elapsed_s": 9.084
+      },
+      "bench_summary": {
+        "prefill.2048.ttft_s": 1.9046483265701681,
+        "prefill.2048.tok_s": 1064.2486627313133,
+        "prefill.8192.ttft_s": 5.0074710078770295,
+        "prefill.8192.tok_s": 1571.9602044169596,
+        "prefill.32768.ttft_s": 19.22804338601418,
+        "prefill.32768.tok_s": 1633.9509162339696,
+        "decode.tok_s": 33.514782696775946,
+        "decode.ttft_s": 0.32739922392647713,
+        "decode.accepted_over_drafted": 0.537613981762918,
+        "multi.1.aggregate_tok_s": 34.46584842766381,
+        "multi.1.per_stream_tok_s": 34.46584842766381,
+        "multi.2.aggregate_tok_s": 52.12230842297963,
+        "multi.2.per_stream_tok_s": 27.04203038916184,
+        "multi.4.aggregate_tok_s": 75.16613115438983,
+        "multi.4.per_stream_tok_s": 20.264401141121535,
+        "errors": 0
+      }
+    },
+    "combined_simultaneous_tok_s": {
+      "c1_plus_c1_decode": 79.72,
+      "c8_qwen4_plus_c4_dsv41_decode": 274.62
+    },
+    "memory_during_simultaneous_load": {
+      "s1": {
+        "before": {
+          "MemTotal": 127598544,
+          "MemAvailable": 79190184,
+          "SwapFree": 0,
+          "Shmem": 77180
+        },
+        "after": {
+          "MemTotal": 127598544,
+          "MemAvailable": 77458048,
+          "SwapFree": 0,
+          "Shmem": 77184
+        },
+        "min_avail_kb_during": 77399556,
+        "max_shmem_kb_during": 77184,
+        "samples": 34
+      },
+      "s2": {
+        "before": {
+          "MemTotal": 127598768,
+          "MemAvailable": 3863644,
+          "SwapFree": 15809748,
+          "Shmem": 166312
+        },
+        "after": {
+          "MemTotal": 127598768,
+          "MemAvailable": 5054172,
+          "SwapFree": 14397584,
+          "Shmem": 186504
+        },
+        "min_avail_kb_during": 1382760,
+        "max_shmem_kb_during": 186508,
+        "samples": 34
+      }
+    },
+    "xvm5_dry_run": {
+      "total_steps": 1957,
+      "accepted_steps": 11,
+      "blocked_false_champions": 253,
+      "compression_ratio": 0.3324,
+      "safe_landed": true,
+      "champion_verified": true,
+      "champion_strategy": "tight_r1_a10",
+      "champion_score": 0.9717268716917409,
+      "wal_head_sha256": "c0db9b3298470d41412d6d7a852f431ab2b8148db2952738bd4c8dfca5ab544d"
+    }
+  },
+  "xnt_pack_155bpw": {
+    "mode": "XNT1 mode 3 (v7e4)",
+    "total_raw_bytes": 2761147512,
+    "total_xnt_bytes": 1913563787,
+    "total_saved_bytes": 847583725,
+    "ratio": 0.6930320740502328,
+    "total_mismatches": 0,
+    "shards": [
+      {
+        "shard": "native.safetensors",
+        "xnt": "native.safetensors.xnt",
+        "raw_bytes": 1642295120,
+        "xnt_bytes": 1143238909,
+        "saved_bytes": 499056211,
+        "ratio": 0.6961226974844813,
+        "tensors": 542,
+        "bf16_compressed": 49,
+        "raw_stored": 493,
+        "mismatches": 0,
+        "pack_s": 6.047,
+        "verify_s": 2.293
+      },
+      {
+        "shard": "vision.safetensors",
+        "xnt": "vision.safetensors.xnt",
+        "raw_bytes": 970631352,
+        "xnt_bytes": 644192608,
+        "saved_bytes": 326438744,
+        "ratio": 0.6636841131008511,
+        "tensors": 309,
+        "bf16_compressed": 131,
+        "raw_stored": 178,
+        "mismatches": 0,
+        "pack_s": 2.369,
+        "verify_s": 1.446
+      },
+      {
+        "shard": "mtp-native.safetensors",
+        "xnt": "mtp-native.safetensors.xnt",
+        "raw_bytes": 148221040,
+        "xnt_bytes": 126132270,
+        "saved_bytes": 22088770,
+        "ratio": 0.8509741262104219,
+        "tensors": 44,
+        "bf16_compressed": 1,
+        "raw_stored": 43,
+        "mismatches": 0,
+        "pack_s": 0.281,
+        "verify_s": 0.168
+      }
+    ]
+  },
+  "raw_onespark_bench": {
+    "schema": 1,
+    "label": "",
+    "model": "DeepSeek-V4.1-Flash-1214",
+    "url": "http://10.0.0.2:8888",
+    "salt": "c42d876f",
+    "seed": 1234,
+    "thinking": false,
+    "started": "2026-12-22T07:30:29+0200",
+    "host": "head-node",
+    "python": "3.12.3",
+    "argv": [
+      "--url",
+      "http://10.0.0.2:8888",
+      "--suite",
+      "prefill,decode,multi",
+      "--prefill-sizes",
+      "2048,8192,32768",
+      "--streams",
+      "1,2,4",
+      "--decode-tokens",
+      "256",
+      "--reps",
+      "2",
+      "--out",
+      "/tmp/dsv41_onespark_modea_bench.json"
+    ],
+    "snapshots": {},
+    "runs": [
+      {
+        "prompt_tokens": 1985,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 2.193516945000738,
+        "prefill_tok_s": 904.9394418967355,
+        "decode_tok_s": null,
+        "total_s": 2.1937186571303755,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523495.610371325,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.001415706,
+          "prefill_seconds": 2.040556615,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 2.184733287,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 1985,
+          "cached": 0,
+          "ttft_s": 2.1847,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 2.0406,
+          "decode_s": 0.0014,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 2048,
+        "rep": 0
+      },
+      {
+        "prompt_tokens": 1977,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 1.6157797081395984,
+        "prefill_tok_s": 1223.557883565891,
+        "decode_tok_s": null,
+        "total_s": 1.615877868141979,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523497.227045641,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.000205874,
+          "prefill_seconds": 1.61186989,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 1.614197586,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 1977,
+          "cached": 0,
+          "ttft_s": 1.6142,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 1.6119,
+          "decode_s": 0.0002,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 2048,
+        "rep": 1
+      },
+      {
+        "prompt_tokens": 7879,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 5.080549481790513,
+        "prefill_tok_s": 1550.8165068049377,
+        "decode_tok_s": null,
+        "total_s": 5.080628393916413,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523502.309189299,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.00023453,
+          "prefill_seconds": 5.052258796,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 5.078946676,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 7879,
+          "cached": 0,
+          "ttft_s": 5.0789,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 5.0523,
+          "decode_s": 0.0002,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 8192,
+        "rep": 0
+      },
+      {
+        "prompt_tokens": 7861,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 4.934392533963546,
+        "prefill_tok_s": 1593.1039020289818,
+        "decode_tok_s": null,
+        "total_s": 4.93458878993988,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523507.245126569,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.000240466,
+          "prefill_seconds": 4.923703396,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 4.930786805,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 7861,
+          "cached": 0,
+          "ttft_s": 4.9308,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 4.9237,
+          "decode_s": 0.0002,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 8192,
+        "rep": 1
+      },
+      {
+        "prompt_tokens": 31398,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 18.630545407999307,
+        "prefill_tok_s": 1685.2968773806692,
+        "decode_tok_s": null,
+        "total_s": 18.630645263940096,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523525.882393511,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.000159297,
+          "prefill_seconds": 18.597770149,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 18.626682062,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 31398,
+          "cached": 0,
+          "ttft_s": 18.6267,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 18.5978,
+          "decode_s": 0.0002,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 32768,
+        "rep": 0
+      },
+      {
+        "prompt_tokens": 31376,
+        "completion_tokens": 1,
+        "cached_tokens": 0,
+        "ttft_s": 19.82554136402905,
+        "prefill_tok_s": 1582.6049550872697,
+        "decode_tok_s": null,
+        "total_s": 19.82566542807035,
+        "sse_events": 1,
+        "finish_reason": "length",
+        "t_last": 1523545.714122778,
+        "text": "ok",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 0.0,
+          "seconds": 0.000816758,
+          "prefill_seconds": 19.797569322,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 19.823344289,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "b6b1b469ea43",
+          "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+          "min_rows": 0,
+          "prompt": 31376,
+          "cached": 0,
+          "ttft_s": 19.8233,
+          "finish": "done",
+          "completion": 1,
+          "prefill_s": 19.7976,
+          "decode_s": 0.0008,
+          "rounds": 0,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "draft": {
+          "drafted": 0,
+          "accepted": 0
+        },
+        "suite": "prefill",
+        "target_tokens": 32768,
+        "rep": 1
+      },
+      {
+        "prompt_tokens": 37,
+        "completion_tokens": 256,
+        "cached_tokens": 0,
+        "ttft_s": 0.36858649202622473,
+        "prefill_tok_s": 100.3834942420176,
+        "decode_tok_s": 32.02497841824153,
+        "total_s": 8.331240396015346,
+        "sse_events": 256,
+        "finish_reason": "length",
+        "t_last": 1523554.045659702,
+        "text": "# The Printing Press: A History of Transformation\n\n## Origins and Predecessors\n\nThe history of the printing press is not merely a story of technological innovation but a narrative of how human communication, knowledge dissemination, and society itself were fundamentally reshaped by the ability to reproduce text mechanically. To understand the printing press, one must first understand the world that preceded it\u2014a world in which books were rare, expensive, and laboriously copied by hand, primarily within monasteries and scriptoria where monks spent countless hours transcribing manuscripts onto parchment and vellum. Before the printing press, the production of a single Bible could take months or even years, and the cost of such a volume was so prohibitive that only the wealthiest individuals, religious institutions, and universities could afford them. This scarcity of written material meant that knowledge was concentrated in the hands of a privileged few, and the vast majority of the population remained illiterate and disconnected from the intellectual currents that flowed through scholarly and ecclesiastical circles.\n\nYet the desire to reproduce text more efficiently was not new. Long before the invention of the printing press, various methods of mechanical reproduction existed. The ancient Chinese had developed woodblock printing as early as the seventh century, and by the ninth century, they were producing entire books using carved wooden blocks that",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 32.02216244268567,
+          "seconds": 7.963234852,
+          "prefill_seconds": 0.351164885,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 0.366397635,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "1979db8fd406",
+          "token_sha256": "1979db8fd40672332df5e6626f2444a2777f73d5fcbb0fc6d01bf672cedf130c",
+          "min_rows": 1,
+          "prompt": 37,
+          "cached": 0,
+          "ttft_s": 0.3664,
+          "finish": "done",
+          "completion": 256,
+          "prefill_s": 0.3512,
+          "decode_s": 7.9632,
+          "rounds": 145,
+          "drafted": 235,
+          "accepted": 110
+        },
+        "draft": {
+          "drafted": 235,
+          "accepted": 110,
+          "accepted_over_drafted": 0.46808510638297873
+        },
+        "suite": "decode",
+        "rep": 0
+      },
+      {
+        "prompt_tokens": 37,
+        "completion_tokens": 256,
+        "cached_tokens": 0,
+        "ttft_s": 0.28621195582672954,
+        "prefill_tok_s": 129.27482324462892,
+        "decode_tok_s": 35.00458697531036,
+        "total_s": 7.5711136548779905,
+        "sse_events": 256,
+        "finish_reason": "length",
+        "t_last": 1523561.616896909,
+        "text": "# The Printing Press: A History of the Technology That Remade the World\n\nFew inventions in human history have exerted as profound and far-reaching an influence as the printing press. Its story is not merely one of mechanical innovation but of social upheaval, intellectual revolution, and the transformation of civilization itself. From the earliest experiments with movable type in East Asia to Johannes Gutenberg's paradigm-shifting invention in fifteenth-century Europe, and onward through centuries of technological refinement, the printing press has shaped religion, politics, science, and culture in ways that continue to reverberate today. To understand its history is to understand how information itself became a force capable of toppling empires, sparking reformations, and democratizing knowledge on an unprecedented scale.\n\n## Precursors: Printing in East Asia\n\nLong before Gutenberg's famous press, civilizations in East Asia had already developed sophisticated methods of reproducing text. The Chinese had used woodblock printing for centuries, with the earliest surviving dated example being a Buddhist scroll, the Diamond Sutra, produced around 868 CE. Woodblock printing involved carving an entire page of text into a wooden block, inking it, and pressing it onto paper\u2014a labor-intensive process, but one that allowed for the mass reproduction of texts long before the European invention of movable",
+        "server": {
+          "enable_thinking": false,
+          "reasoning_effort": "none",
+          "engine": "dsv41-cuda",
+          "tokens_per_second": 35.00248629592025,
+          "seconds": 7.285196767,
+          "prefill_seconds": 0.283600348,
+          "prefill_widths": [],
+          "prefill_raised": [],
+          "time_to_first_token": 0.284166384,
+          "sampling": "greedy",
+          "drafts": true,
+          "token_sha": "d35e1cb71121",
+          "token_sha256": "d35e1cb71121acb47b0f548824fc196f744176490ffc8a192cef3ac1ef5e731d",
+          "min_rows": 1,
+          "prompt": 37,
+          "cached": 0,
+          "ttft_s": 0.2842,
+          "finish": "done",
+          "completion": 256,
+          "prefill_s": 0.2836,
+          "decode_s": 7.2852,
+          "rounds": 136,
+          "drafted": 196,
+          "accepted": 119
+        },
+        "draft": {
+          "drafted": 196,
+          "accepted": 119,
+          "accepted_over_drafted": 0.6071428571428571
+        },
+        "suite": "decode",
+        "rep": 1
+      },
+      {
+        "suite": "multi",
+        "streams": 1,
+        "rep": 0,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          32.85520238381375
+        ],
+        "ttft_s": [
+          0.29226305801421404
+        ],
+        "completion_tokens": 256,
+        "window_s": 7.761327932821587,
+        "aggregate_tok_s": 32.85520238381375,
+        "mean_stream_decode_tok_s": 32.85520238381375,
+        "draft": {
+          "drafted": 223,
+          "accepted": 111
+        }
+      },
+      {
+        "suite": "multi",
+        "streams": 1,
+        "rep": 1,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          36.07649447151387
+        ],
+        "ttft_s": [
+          0.2929669281002134
+        ],
+        "completion_tokens": 256,
+        "window_s": 7.068314251024276,
+        "aggregate_tok_s": 36.07649447151387,
+        "mean_stream_decode_tok_s": 36.07649447151387,
+        "draft": {
+          "drafted": 214,
+          "accepted": 121
+        }
+      },
+      {
+        "suite": "multi",
+        "streams": 2,
+        "rep": 0,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          26.31138354170756,
+          25.992751173124216
+        ],
+        "ttft_s": [
+          0.28892164491117,
+          0.6419959052000195
+        ],
+        "completion_tokens": 512,
+        "window_s": 10.16340226912871,
+        "aggregate_tok_s": 50.1800466512206,
+        "mean_stream_decode_tok_s": 26.152067357415888,
+        "draft": {
+          "drafted": 427,
+          "accepted": 222
+        }
+      },
+      {
+        "suite": "multi",
+        "streams": 2,
+        "rep": 1,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          28.03529537221557,
+          27.828691469600017
+        ],
+        "ttft_s": [
+          0.6385142030194402,
+          0.30140902614220977
+        ],
+        "completion_tokens": 512,
+        "window_s": 9.433164790971205,
+        "aggregate_tok_s": 54.064570194738664,
+        "mean_stream_decode_tok_s": 27.931993420907794,
+        "draft": {
+          "drafted": 468,
+          "accepted": 240
+        }
+      },
+      {
+        "suite": "multi",
+        "streams": 4,
+        "rep": 0,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          19.998378156568627,
+          20.95701454122856,
+          20.011490915162717,
+          20.01109112763276
+        ],
+        "ttft_s": [
+          0.29640077077783644,
+          1.227079045958817,
+          1.227006085915491,
+          1.2278144860174507
+        ],
+        "completion_tokens": 1024,
+        "window_s": 13.673488880041987,
+        "aggregate_tok_s": 74.59690858335404,
+        "mean_stream_decode_tok_s": 20.244493685148164,
+        "draft": {
+          "drafted": 849,
+          "accepted": 425
+        }
+      },
+      {
+        "suite": "multi",
+        "streams": 4,
+        "rep": 1,
+        "errors": [],
+        "per_stream_decode_tok_s": [
+          21.33171603012914,
+          19.952764106121954,
+          20.918915820772114,
+          18.93383843135641
+        ],
+        "ttft_s": [
+          1.2274796250276268,
+          1.22837700182572,
+          0.5940783249679953,
+          0.594044660916552
+        ],
+        "completion_tokens": 1024,
+        "window_s": 13.467950565041974,
+        "aggregate_tok_s": 75.73535372542564,
+        "mean_stream_decode_tok_s": 20.284308597094906,
+        "draft": {
+          "drafted": 893,
+          "accepted": 422
+        }
+      }
+    ],
+    "summary": {
+      "prefill.2048.ttft_s": 1.9046483265701681,
+      "prefill.2048.tok_s": 1064.2486627313133,
+      "prefill.8192.ttft_s": 5.0074710078770295,
+      "prefill.8192.tok_s": 1571.9602044169596,
+      "prefill.32768.ttft_s": 19.22804338601418,
+      "prefill.32768.tok_s": 1633.9509162339696,
+      "decode.tok_s": 33.514782696775946,
+      "decode.ttft_s": 0.32739922392647713,
+      "decode.accepted_over_drafted": 0.537613981762918,
+      "multi.1.aggregate_tok_s": 34.46584842766381,
+      "multi.1.per_stream_tok_s": 34.46584842766381,
+      "multi.2.aggregate_tok_s": 52.12230842297963,
+      "multi.2.per_stream_tok_s": 27.04203038916184,
+      "multi.4.aggregate_tok_s": 75.16613115438983,
+      "multi.4.per_stream_tok_s": 20.264401141121535,
+      "errors": 0
+    },
+    "finished": "2026-12-22T07:32:41+0200"
+  },
+  "raw_simultaneous_sweep": {
+    "timestamp_utc": "2026-12-22T05:32:41Z",
+    "wall_s": 148.18,
+    "head_node_qwen4": {
+      "model": "Qwen4-35B-A3B-XENO-v7e4",
+      "url": "http://127.0.0.1:8888",
+      "waves": [
+        {
+          "concurrency": 1,
+          "wall_s": 5.539,
+          "total_tokens": 256,
+          "aggregate_tok_s": 46.21,
+          "per_stream_tok_s": 47.68,
+          "median_ttft_s": 0.168,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "primary_sweep"
+        },
+        {
+          "concurrency": 2,
+          "wall_s": 6.108,
+          "total_tokens": 512,
+          "aggregate_tok_s": 83.82,
+          "per_stream_tok_s": 43.16,
+          "median_ttft_s": 0.113,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "primary_sweep"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 9.206,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 111.24,
+          "per_stream_tok_s": 29.74,
+          "median_ttft_s": 0.137,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "primary_sweep"
+        },
+        {
+          "concurrency": 8,
+          "wall_s": 10.268,
+          "total_tokens": 2048,
+          "aggregate_tok_s": 199.45,
+          "per_stream_tok_s": 27.71,
+          "median_ttft_s": 0.224,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "primary_sweep"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 8.563,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 119.59,
+          "per_stream_tok_s": 33.85,
+          "median_ttft_s": 0.104,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_1"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 7.237,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 141.5,
+          "per_stream_tok_s": 39.76,
+          "median_ttft_s": 0.105,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_2"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 7.162,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 142.97,
+          "per_stream_tok_s": 40.2,
+          "median_ttft_s": 0.109,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_3"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 7.149,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 143.23,
+          "per_stream_tok_s": 40.27,
+          "median_ttft_s": 0.104,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_4"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 7.228,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 141.68,
+          "per_stream_tok_s": 39.83,
+          "median_ttft_s": 0.108,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_5"
+        },
+        {
+          "concurrency": 4,
+          "wall_s": 7.219,
+          "total_tokens": 1024,
+          "aggregate_tok_s": 141.85,
+          "per_stream_tok_s": 39.88,
+          "median_ttft_s": 0.106,
+          "errors": 0,
+          "error_samples": [],
+          "phase": "overlap_c4_6"
+        }
+      ],
+      "total_errors": 0
+    },
+    "worker_node_dsv41_onespark": {
+      "smoke": {
+        "rc": 0,
+        "stdout": "PASS health: {\"status\": \"ok\", \"model\": \"DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO\", \"model_ids\": [\"DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO\"], \"max_batch_size\": 4, \"warming\": false, \"memory\": {\"active\": 117678618732, \"cache\": 0, \"peak\": 117678897004}, \"live\": {\"connections\": 0, \"waiting\": 0, \"deco\nPASS plain reply: finish=stop usage={'prompt_tokens': 11, 'completion_tokens': 10, 'total_tokens': 21, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 0}} text='Hello! How can I help you today?'\nPASS no special-token leak\nPASS max_tokens: finish=length completion_tokens=5\nPASS stop string: finish=stop text='1 2 3 4 '\nPASS stream: [DONE]=True usage_chunk=True text='pong'\nPASS tool call: finish=tool_calls calls=[{\"id\": \"call_6f640ef73fa8622db90c9362\", \"type\": \"function\", \"function\": {\"name\": \"add_tags\", \"arguments\": \"{\\\"doc_id\\\":42,\\\"tags\\\":[\\\"urgent\\\",\\\"finance\\\",\\\"q3\\\"]}\"}}]\nPASS tool result round trip: finish=stop text=\"Document 42 has been tagged with 'urgent', 'finance', and 'q3'.\"\nPASS greedy repeat: 'Red, green, blue' vs 'Red, green, blue'\nINFO thinking on: finish=stop reasoning_chars=53 content='391' keys=['content', 'reasoning_content', 'role']\nINFO thinking off: finish=stop reasoning_chars=0 content='17 * 23 = 391.' keys=['content', 'role']\nsmoke: OK\n",
+        "stderr": ""
+      },
+      "tool_json_array": {
+        "pass": true,
+        "args": {
+          "doc_id": 77,
+          "tags": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        },
+        "raw": {
+          "id": "call_531ccb2349066321ac6c763e",
+          "type": "function",
+          "function": {
+            "name": "set_tags",
+            "arguments": "{\"doc_id\":77,\"tags\":[\"alpha\",\"beta\",\"gamma\"]}"
+          }
+        }
+      },
+      "vision_red_png": {
+        "pass": true,
+        "reply": "Red",
+        "elapsed_s": 9.084
+      },
+      "bench_rc": 0,
+      "bench_stdout": "[prefill]\n  prefill prompt    1985 (cached 0) ttft    2.19s prefill    904.9 tok/s | out    1 decode    n/a tok/s\n  prefill prompt    1977 (cached 0) ttft    1.62s prefill   1223.6 tok/s | out    1 decode    n/a tok/s\n  prefill prompt    7879 (cached 0) ttft    5.08s prefill   1550.8 tok/s | out    1 decode    n/a tok/s\n  prefill prompt    7861 (cached 0) ttft    4.93s prefill   1593.1 tok/s | out    1 decode    n/a tok/s\n  prefill prompt   31398 (cached 0) ttft   18.63s prefill   1685.3 tok/s | out    1 decode    n/a tok/s\n  prefill prompt   31376 (cached 0) ttft   19.83s prefill   1582.6 tok/s | out    1 decode    n/a tok/s\n[decode]\n  decode  prompt      37 (cached 0) ttft    0.37s prefill    100.4 tok/s | out  256 decode   32.0 tok/s accepted/drafted 0.47\n  decode  prompt      37 (cached 0) ttft    0.29s prefill    129.3 tok/s | out  256 decode   35.0 tok/s accepted/drafted 0.61\n[multi]\n  multi x1 rep0: aggregate 32.9 tok/s, mean per-stream 32.9, errors 0\n  multi x1 rep1: aggregate 36.1 tok/s, mean per-stream 36.1, errors 0\n  multi x2 rep0: aggregate 50.2 tok/s, mean per-stream 26.2, errors 0\n  multi x2 rep1: aggregate 54.1 tok/s, mean per-stream 27.9, errors 0\n  multi x4 rep0: aggregate 74.6 tok/s, mean per-stream 20.2, errors 0\n  multi x4 rep1: aggregate 75.7 tok/s, mean per-stream 20.3, errors 0\n\nsummary (medians):\n  prefill.2048.ttft_s                  1.9\n  prefill.2048.tok_s                   1064.25\n  prefill.8192.ttft_s                  5.01\n  prefill.8192.tok_s                   1571.96\n  prefill.32768.ttft_s                 19.23\n  prefill.32768.tok_s                  1633.95\n  decode.tok_s                         33.51\n  decode.ttft_s                        0.33\n  decode.accepted_over_drafted         0.54\n  multi.1.aggregate_tok_s              34.47\n  multi.1.per_stream_tok_s             34.47\n  multi.2.aggregate_tok_s              52.12\n  multi.2.per_stream_tok_s             27.04\n  multi.4.aggregate_tok_s              75.17\n  multi.4.per_stream_tok_s             20.26\n  errors                               0\nwrote /tmp/dsv41_onespark_modea_bench.json\n",
+      "bench_stderr": "",
+      "bench": {
+        "schema": 1,
+        "label": "",
+        "model": "DeepSeek-V4.1-Flash-1214",
+        "url": "http://10.0.0.2:8888",
+        "salt": "c42d876f",
+        "seed": 1234,
+        "thinking": false,
+        "started": "2026-12-22T07:30:29+0200",
+        "host": "head-node",
+        "python": "3.12.3",
+        "argv": [
+          "--url",
+          "http://10.0.0.2:8888",
+          "--suite",
+          "prefill,decode,multi",
+          "--prefill-sizes",
+          "2048,8192,32768",
+          "--streams",
+          "1,2,4",
+          "--decode-tokens",
+          "256",
+          "--reps",
+          "2",
+          "--out",
+          "/tmp/dsv41_onespark_modea_bench.json"
+        ],
+        "snapshots": {},
+        "runs": [
+          {
+            "prompt_tokens": 1985,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 2.193516945000738,
+            "prefill_tok_s": 904.9394418967355,
+            "decode_tok_s": null,
+            "total_s": 2.1937186571303755,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523495.610371325,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.001415706,
+              "prefill_seconds": 2.040556615,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 2.184733287,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 1985,
+              "cached": 0,
+              "ttft_s": 2.1847,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 2.0406,
+              "decode_s": 0.0014,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 2048,
+            "rep": 0
+          },
+          {
+            "prompt_tokens": 1977,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 1.6157797081395984,
+            "prefill_tok_s": 1223.557883565891,
+            "decode_tok_s": null,
+            "total_s": 1.615877868141979,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523497.227045641,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.000205874,
+              "prefill_seconds": 1.61186989,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 1.614197586,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 1977,
+              "cached": 0,
+              "ttft_s": 1.6142,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 1.6119,
+              "decode_s": 0.0002,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 2048,
+            "rep": 1
+          },
+          {
+            "prompt_tokens": 7879,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 5.080549481790513,
+            "prefill_tok_s": 1550.8165068049377,
+            "decode_tok_s": null,
+            "total_s": 5.080628393916413,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523502.309189299,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.00023453,
+              "prefill_seconds": 5.052258796,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 5.078946676,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 7879,
+              "cached": 0,
+              "ttft_s": 5.0789,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 5.0523,
+              "decode_s": 0.0002,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 8192,
+            "rep": 0
+          },
+          {
+            "prompt_tokens": 7861,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 4.934392533963546,
+            "prefill_tok_s": 1593.1039020289818,
+            "decode_tok_s": null,
+            "total_s": 4.93458878993988,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523507.245126569,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.000240466,
+              "prefill_seconds": 4.923703396,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 4.930786805,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 7861,
+              "cached": 0,
+              "ttft_s": 4.9308,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 4.9237,
+              "decode_s": 0.0002,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 8192,
+            "rep": 1
+          },
+          {
+            "prompt_tokens": 31398,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 18.630545407999307,
+            "prefill_tok_s": 1685.2968773806692,
+            "decode_tok_s": null,
+            "total_s": 18.630645263940096,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523525.882393511,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.000159297,
+              "prefill_seconds": 18.597770149,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 18.626682062,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 31398,
+              "cached": 0,
+              "ttft_s": 18.6267,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 18.5978,
+              "decode_s": 0.0002,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 32768,
+            "rep": 0
+          },
+          {
+            "prompt_tokens": 31376,
+            "completion_tokens": 1,
+            "cached_tokens": 0,
+            "ttft_s": 19.82554136402905,
+            "prefill_tok_s": 1582.6049550872697,
+            "decode_tok_s": null,
+            "total_s": 19.82566542807035,
+            "sse_events": 1,
+            "finish_reason": "length",
+            "t_last": 1523545.714122778,
+            "text": "ok",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 0.0,
+              "seconds": 0.000816758,
+              "prefill_seconds": 19.797569322,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 19.823344289,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "b6b1b469ea43",
+              "token_sha256": "b6b1b469ea43c90a602e7ae3bdea001b11f66c17337dec23df0b0249542357ee",
+              "min_rows": 0,
+              "prompt": 31376,
+              "cached": 0,
+              "ttft_s": 19.8233,
+              "finish": "done",
+              "completion": 1,
+              "prefill_s": 19.7976,
+              "decode_s": 0.0008,
+              "rounds": 0,
+              "drafted": 0,
+              "accepted": 0
+            },
+            "draft": {
+              "drafted": 0,
+              "accepted": 0
+            },
+            "suite": "prefill",
+            "target_tokens": 32768,
+            "rep": 1
+          },
+          {
+            "prompt_tokens": 37,
+            "completion_tokens": 256,
+            "cached_tokens": 0,
+            "ttft_s": 0.36858649202622473,
+            "prefill_tok_s": 100.3834942420176,
+            "decode_tok_s": 32.02497841824153,
+            "total_s": 8.331240396015346,
+            "sse_events": 256,
+            "finish_reason": "length",
+            "t_last": 1523554.045659702,
+            "text": "# The Printing Press: A History of Transformation\n\n## Origins and Predecessors\n\nThe history of the printing press is not merely a story of technological innovation but a narrative of how human communication, knowledge dissemination, and society itself were fundamentally reshaped by the ability to reproduce text mechanically. To understand the printing press, one must first understand the world that preceded it\u2014a world in which books were rare, expensive, and laboriously copied by hand, primarily within monasteries and scriptoria where monks spent countless hours transcribing manuscripts onto parchment and vellum. Before the printing press, the production of a single Bible could take months or even years, and the cost of such a volume was so prohibitive that only the wealthiest individuals, religious institutions, and universities could afford them. This scarcity of written material meant that knowledge was concentrated in the hands of a privileged few, and the vast majority of the population remained illiterate and disconnected from the intellectual currents that flowed through scholarly and ecclesiastical circles.\n\nYet the desire to reproduce text more efficiently was not new. Long before the invention of the printing press, various methods of mechanical reproduction existed. The ancient Chinese had developed woodblock printing as early as the seventh century, and by the ninth century, they were producing entire books using carved wooden blocks that",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 32.02216244268567,
+              "seconds": 7.963234852,
+              "prefill_seconds": 0.351164885,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 0.366397635,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "1979db8fd406",
+              "token_sha256": "1979db8fd40672332df5e6626f2444a2777f73d5fcbb0fc6d01bf672cedf130c",
+              "min_rows": 1,
+              "prompt": 37,
+              "cached": 0,
+              "ttft_s": 0.3664,
+              "finish": "done",
+              "completion": 256,
+              "prefill_s": 0.3512,
+              "decode_s": 7.9632,
+              "rounds": 145,
+              "drafted": 235,
+              "accepted": 110
+            },
+            "draft": {
+              "drafted": 235,
+              "accepted": 110,
+              "accepted_over_drafted": 0.46808510638297873
+            },
+            "suite": "decode",
+            "rep": 0
+          },
+          {
+            "prompt_tokens": 37,
+            "completion_tokens": 256,
+            "cached_tokens": 0,
+            "ttft_s": 0.28621195582672954,
+            "prefill_tok_s": 129.27482324462892,
+            "decode_tok_s": 35.00458697531036,
+            "total_s": 7.5711136548779905,
+            "sse_events": 256,
+            "finish_reason": "length",
+            "t_last": 1523561.616896909,
+            "text": "# The Printing Press: A History of the Technology That Remade the World\n\nFew inventions in human history have exerted as profound and far-reaching an influence as the printing press. Its story is not merely one of mechanical innovation but of social upheaval, intellectual revolution, and the transformation of civilization itself. From the earliest experiments with movable type in East Asia to Johannes Gutenberg's paradigm-shifting invention in fifteenth-century Europe, and onward through centuries of technological refinement, the printing press has shaped religion, politics, science, and culture in ways that continue to reverberate today. To understand its history is to understand how information itself became a force capable of toppling empires, sparking reformations, and democratizing knowledge on an unprecedented scale.\n\n## Precursors: Printing in East Asia\n\nLong before Gutenberg's famous press, civilizations in East Asia had already developed sophisticated methods of reproducing text. The Chinese had used woodblock printing for centuries, with the earliest surviving dated example being a Buddhist scroll, the Diamond Sutra, produced around 868 CE. Woodblock printing involved carving an entire page of text into a wooden block, inking it, and pressing it onto paper\u2014a labor-intensive process, but one that allowed for the mass reproduction of texts long before the European invention of movable",
+            "server": {
+              "enable_thinking": false,
+              "reasoning_effort": "none",
+              "engine": "dsv41-cuda",
+              "tokens_per_second": 35.00248629592025,
+              "seconds": 7.285196767,
+              "prefill_seconds": 0.283600348,
+              "prefill_widths": [],
+              "prefill_raised": [],
+              "time_to_first_token": 0.284166384,
+              "sampling": "greedy",
+              "drafts": true,
+              "token_sha": "d35e1cb71121",
+              "token_sha256": "d35e1cb71121acb47b0f548824fc196f744176490ffc8a192cef3ac1ef5e731d",
+              "min_rows": 1,
+              "prompt": 37,
+              "cached": 0,
+              "ttft_s": 0.2842,
+              "finish": "done",
+              "completion": 256,
+              "prefill_s": 0.2836,
+              "decode_s": 7.2852,
+              "rounds": 136,
+              "drafted": 196,
+              "accepted": 119
+            },
+            "draft": {
+              "drafted": 196,
+              "accepted": 119,
+              "accepted_over_drafted": 0.6071428571428571
+            },
+            "suite": "decode",
+            "rep": 1
+          },
+          {
+            "suite": "multi",
+            "streams": 1,
+            "rep": 0,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              32.85520238381375
+            ],
+            "ttft_s": [
+              0.29226305801421404
+            ],
+            "completion_tokens": 256,
+            "window_s": 7.761327932821587,
+            "aggregate_tok_s": 32.85520238381375,
+            "mean_stream_decode_tok_s": 32.85520238381375,
+            "draft": {
+              "drafted": 223,
+              "accepted": 111
+            }
+          },
+          {
+            "suite": "multi",
+            "streams": 1,
+            "rep": 1,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              36.07649447151387
+            ],
+            "ttft_s": [
+              0.2929669281002134
+            ],
+            "completion_tokens": 256,
+            "window_s": 7.068314251024276,
+            "aggregate_tok_s": 36.07649447151387,
+            "mean_stream_decode_tok_s": 36.07649447151387,
+            "draft": {
+              "drafted": 214,
+              "accepted": 121
+            }
+          },
+          {
+            "suite": "multi",
+            "streams": 2,
+            "rep": 0,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              26.31138354170756,
+              25.992751173124216
+            ],
+            "ttft_s": [
+              0.28892164491117,
+              0.6419959052000195
+            ],
+            "completion_tokens": 512,
+            "window_s": 10.16340226912871,
+            "aggregate_tok_s": 50.1800466512206,
+            "mean_stream_decode_tok_s": 26.152067357415888,
+            "draft": {
+              "drafted": 427,
+              "accepted": 222
+            }
+          },
+          {
+            "suite": "multi",
+            "streams": 2,
+            "rep": 1,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              28.03529537221557,
+              27.828691469600017
+            ],
+            "ttft_s": [
+              0.6385142030194402,
+              0.30140902614220977
+            ],
+            "completion_tokens": 512,
+            "window_s": 9.433164790971205,
+            "aggregate_tok_s": 54.064570194738664,
+            "mean_stream_decode_tok_s": 27.931993420907794,
+            "draft": {
+              "drafted": 468,
+              "accepted": 240
+            }
+          },
+          {
+            "suite": "multi",
+            "streams": 4,
+            "rep": 0,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              19.998378156568627,
+              20.95701454122856,
+              20.011490915162717,
+              20.01109112763276
+            ],
+            "ttft_s": [
+              0.29640077077783644,
+              1.227079045958817,
+              1.227006085915491,
+              1.2278144860174507
+            ],
+            "completion_tokens": 1024,
+            "window_s": 13.673488880041987,
+            "aggregate_tok_s": 74.59690858335404,
+            "mean_stream_decode_tok_s": 20.244493685148164,
+            "draft": {
+              "drafted": 849,
+              "accepted": 425
+            }
+          },
+          {
+            "suite": "multi",
+            "streams": 4,
+            "rep": 1,
+            "errors": [],
+            "per_stream_decode_tok_s": [
+              21.33171603012914,
+              19.952764106121954,
+              20.918915820772114,
+              18.93383843135641
+            ],
+            "ttft_s": [
+              1.2274796250276268,
+              1.22837700182572,
+              0.5940783249679953,
+              0.594044660916552
+            ],
+            "completion_tokens": 1024,
+            "window_s": 13.467950565041974,
+            "aggregate_tok_s": 75.73535372542564,
+            "mean_stream_decode_tok_s": 20.284308597094906,
+            "draft": {
+              "drafted": 893,
+              "accepted": 422
+            }
+          }
+        ],
+        "summary": {
+          "prefill.2048.ttft_s": 1.9046483265701681,
+          "prefill.2048.tok_s": 1064.2486627313133,
+          "prefill.8192.ttft_s": 5.0074710078770295,
+          "prefill.8192.tok_s": 1571.9602044169596,
+          "prefill.32768.ttft_s": 19.22804338601418,
+          "prefill.32768.tok_s": 1633.9509162339696,
+          "decode.tok_s": 33.514782696775946,
+          "decode.ttft_s": 0.32739922392647713,
+          "decode.accepted_over_drafted": 0.537613981762918,
+          "multi.1.aggregate_tok_s": 34.46584842766381,
+          "multi.1.per_stream_tok_s": 34.46584842766381,
+          "multi.2.aggregate_tok_s": 52.12230842297963,
+          "multi.2.per_stream_tok_s": 27.04203038916184,
+          "multi.4.aggregate_tok_s": 75.16613115438983,
+          "multi.4.per_stream_tok_s": 20.264401141121535,
+          "errors": 0
+        },
+        "finished": "2026-12-22T07:32:41+0200"
+      }
+    },
+    "memory": {
+      "s1": {
+        "before": {
+          "MemTotal": 127598544,
+          "MemAvailable": 79190184,
+          "SwapFree": 0,
+          "Shmem": 77180
+        },
+        "after": {
+          "MemTotal": 127598544,
+          "MemAvailable": 77458048,
+          "SwapFree": 0,
+          "Shmem": 77184
+        },
+        "min_avail_kb_during": 77399556,
+        "max_shmem_kb_during": 77184,
+        "samples": 34
+      },
+      "s2": {
+        "before": {
+          "MemTotal": 127598768,
+          "MemAvailable": 3863644,
+          "SwapFree": 15809748,
+          "Shmem": 166312
+        },
+        "after": {
+          "MemTotal": 127598768,
+          "MemAvailable": 5054172,
+          "SwapFree": 14397584,
+          "Shmem": 186504
+        },
+        "min_avail_kb_during": 1382760,
+        "max_shmem_kb_during": 186508,
+        "samples": 34
+      }
+    }
+  }
+}

@@ -1,94 +1,76 @@
 # DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks
 
-**Lossless `XNT1 mode 3` (`v7e4`) + `XNF8` (`O_DIRECT` Engram) TensorFold `TP=2` stack for `DeepSeek-V4.1-Flash-1214` on 2× NVIDIA DGX Spark (GB10 `sm_121`)** — serving **`1,048,576` (`1M`) context** with **`O_TMPFILE` zero-Shmem boot** (`12,287 MiB → 310 MiB` Rank 0 / `295 MiB` Rank 1), **`9/9` Needle-in-a-Haystack (`8K–128K`)**, **`104.08 tok/s` aggregate decode (`C=4`)**, **`38.586 GB/s`** `XNT1` & **`8.07 GB/s`** `XNF8` Blackwell CUDA decode (`22.4×` vs 1T CPU NEON), **`-36.81 GB`** lossless Engram savings, and a **4-slot `SELFWRITE` Low-Rank Sidecar Surgeon** with live `alpha` hot-swapping across both ranks.
+**Lossless `XNT1 mode 3` (`v7e4`) + `XNF8` (`O_DIRECT` Engram, 16T Persistent-Pool MT Scatter) TensorFold stack for `DeepSeek-V4.1-Flash-1214` on 1× & 2× NVIDIA DGX Spark (GB10 `sm_121`)** — supporting **3 live `sparkDash`-supervised topologies**:
+
+- **Mode A (`Dual-Spark Simultané`)**: Node 0 serving **`Qwen4-35B-A3B-XENO-v7e4`** (`512K`, `199.45 tok/s @ C=8`) **simultaneously with** Node 1 serving **`DeepSeek-V4.1-Flash-1214-DERISKED-One-Spark-XENO`** (`1.55 bpw`, `512K`, `prefill 1,634 tok/s`, `75.17 tok/s @ C=4`, native CUDA Vision, tool JSON arrays) — **`274.62 tok/s` combined decode**, `0` OOM, `0` restarts!
+- **Mode B (`XVM v5` Persistent Sidecar Tournaments)**: Deadline-driven `SELFWRITE` surgery runner (`sidecar/xvm5_persistent_tournament.py`) with bounded hot RAM, `zlib` cold slabs, SHA-256 tamper checks, exhaustive `FalsifierOracle`, and hash-chained JSONL WAL.
+- **Mode C (`TP=2 Flagship`, `2.9 bpw`, `1M` Context)**: **`O_TMPFILE` zero-Shmem boot** (`12,287 MiB → 314 / 297 MiB`, `-97.5%`), **`-36.81 GB`** lossless Engram savings, **`xnf8_scatter_rows_mt` `0.39 → 4.60 GB/s` (`11.87×`)** on GB10 NEON, **`decode 48.85 tok/s` (`+2.3%`)**, **`multi C=4 97.55 tok/s` (`v1.0: 104.08`)**, and **`9/9` Needle-in-a-Haystack (`8K–128K`)**.
 
 [![CI](https://github.com/Levier-IA/DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks/actions/workflows/ci.yml/badge.svg)](https://github.com/Levier-IA/DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Hugging Face](https://img.shields.io/badge/HuggingFace-Levier--IA%2FDeepSeek--V4.1--Flash--1214--DERISKED--XENO-yellow)](https://huggingface.co/Levier-IA/DeepSeek-V4.1-Flash-1214-DERISKED-XENO)
 
-![Certified 2x DGX Spark GB10 TP=2 lossless footprint, CUDA decode bandwidth, zero-Shmem boot, and throughput](benchmarks/hero_deepseek_xeno_tp2_gb10.png)
+![Certified 2x DGX Spark GB10 XNF8 MT bandwidth, 4-way Mia comparison, Mode A Dual-Spark Simultané throughput, and prefill efficiency](benchmarks/hero_deepseek_xeno_tp2_gb10.png)
 
 ---
 
 ## Highlights
 
 - **Dual Lossless Formats (`memcmp == 0`, Zero Quality Loss)**:
-  - **`XNF8` (`XNF8EN01`) Engram Codec**: Compresses 4 FP8 E4M3 + UE8M0 Engram shards from **`202,758,048,784 B`** (`202.76 GB` `.bin`, `203.07 GB` HF raw) down to **`165,944,952,320 B`** (**`154.55 GiB` `.xnf8`**, **`81.84%`**, **`-36.81 GB`** saved), `512 B` `O_DIRECT` & `4096 B` page-aligned with CRC32C and strict non-expansion fallback (`XNF8_MODE_RAW`).
-  - **`XNT1 mode 3` (`v7e4`) BF16 Codec**: Packs BF16 payloads in shards `00001` & `00041` from `2,360,719,872 B` to `1,566,622,244 B` (**`66.35–66.38%`**, **`-794,097,628 B` / `-0.79 GB`** BF16 saved, **`0 / 8,174`** SHA-256 mismatches) with 4-stream interleaved range coding.
-- **Blackwell `sm_121` CUDA Decoders (Bounded `cudaMalloc` Staging)**:
-  - `XNT1 mode 3` batched v3 kernel: **`38.586 GB/s`** (`0 B` stack/spill, no `cudaHostRegisterMapped` penalty; `33.7 ms` / `26.9 ms` kernel decode on `00001` / `00041`).
-  - `XNF8` batched kernel (`xeno/core/cuda/xeno_xnf8_cuda.cu`): **`8.07 GB/s`** vs `0.36 GB/s` 1T CPU NEON (**`22.4×` speedup**).
-- **`O_TMPFILE` Zero-Shmem Unified-RAM Boot**: Replaces RAM-backed `memfd` shard staging with anonymous unlinked NVMe files (`O_TMPFILE` / `mkstemp+unlink`) followed by `fdatasync()` + `posix_fadvise(POSIX_FADV_DONTNEED)` and immediate `xeno_xnt_cuda_v3_cleanup()`. Cuts steady-state `Shmem` from **`12,287 MiB` peak** to **`310 MiB`** (Rank 0, `-97.5%`) / **`295 MiB`** (Rank 1, `-97.6%`) and reduces `.xnt` decodes from **`7` → `2` per rank** while preserving **`7.8 GiB` / `9.8 GiB`** `MemAvailable` (`6.07 GiB` / `8.09 GiB` worst serving point, `2.0 GiB` floor).
-- **Upstreamed into `bahira/xeno`**:
-  - [`bahira/xeno#95`](https://github.com/bahira/xeno/pull/95) — **merged**: GB10 Arm64 tuning, direct mode-3 pack & batched `sm_121` CUDA `XNT1` decoder (`38.6 GB/s`).
-  - [`bahira/xeno#97`](https://github.com/bahira/xeno/pull/97) — **merged**: `XNF8` lossless FP8 E4M3 + UE8M0 codec, `512 B` `O_DIRECT` container, C99/NEON/`sm_121` CUDA decoder, CLI & Python wrapper.
-  - **`bahira/xeno@3689c2f`** (includes **`d36df08`** & **`973cc69`**): Upstream `xnf8_open_ex` (`O_DIRECT`) + `xnf8_read_groups_batch` batched gather (and macOS `_DARWIN_C_SOURCE` guard) synced directly into `xeno/core/` & `xeno/tests/`.
-- **4-Slot `SELFWRITE` Low-Rank Sidecar Surgeon**: Zero-pickle `.safetensors` adapters, FP64 Gram-Schmidt orthogonalization (`< 1.7e-17` cosine leakage measured), Frobenius-norm clamping (`0.03`), and live `alpha.txt` / `bank.json` hot-swapping verified across **both `TP=2` ranks** (`0` container restarts).
-- **1-Command Model Switcher (`switch-levier-model.sh`)**: Toggle port `:8888` cleanly between **`DeepSeek-V4.1-Flash-1214-DERISKED-XENO` (`TP=2`)** and **`Qwen4-35B-A3B-XENO-v7e4` (`1×` DGX Spark)**.
+  - **`XNF8` (`XNF8EN01`) Engram Codec + 16T MT Pool (`v1.1`)**: Compresses 4 `TP=2` FP8 E4M3 + UE8M0 Engram shards from **`202,758,048,784 B`** (`202.76 GB` `.bin`) to **`165,944,952,320 B`** (**`154.55 GiB` `.xnf8`**, **`81.84%`**, **`-36.81 GB`** saved), `512 B` `O_DIRECT` aligned with CRC32C and `XNF8_MODE_RAW` fallback. Persistent 16-thread `pthreads` pool (`xnf8_scatter_rows_mt`) accelerates real L1 `.xnf8` NEON scatter from **`0.39 → 4.60 GB/s` (`11.87×`)**; Blackwell `sm_121` CUDA batched decode hits **`8.07 GB/s`**.
+  - **Zero-Download `TP=2 → TP=1` Engram Merger (`xeno-xnf8 merge`)**: Reconstructs `engram-l1-r0of1.xnf8` (`82,969,446,400 B`, `81.84%`, `181.69 s`) and `engram-l14-r0of1.xnf8` (`82,975,507,968 B`, `81.85%`, `264.35 s`) locally from verified `r0of2 + r1of2` shards handling non-64-row-aligned split boundaries (`0 B` downloaded from HF, `POSIX_FADV_DONTNEED` streaming).
+  - **`XNT1 mode 3` (`v7e4`) BF16 Codec**:
+    - `TP=2` (`2.9 bpw`, shards `00001` & `00041`): `2,360,719,872 B → 1,566,622,244 B` (**`66.35–66.38%`**, **`-794,097,628 B` / `-0.79 GB`**, `0/8,174` SHA-256 errors, **`38.586 GB/s`** `sm_121` CUDA).
+    - `TP=1` (`1.55 bpw`, shards `native`, `vision`, `mtp-native`): **`-808.32 MiB`** saved (`0` SHA-256 mismatches, decoded cleanly in `5.37 s / 2.46 s / 0.29 s` with `37.6 / 24.2 / 4.0 ms` GPU kernels).
+- **`O_TMPFILE` Zero-Shmem Unified-RAM Boot**: Replaces RAM-backed `memfd` staging with unlinked NVMe `O_TMPFILE` files + `fdatasync()` + `posix_fadvise(POSIX_FADV_DONTNEED)` and immediate `xeno_xnt_cuda_v3_cleanup()`. Steady-state `Shmem` drops from **`12,287 MiB` peak** to **`314 MiB` / `297 MiB` (`-97.5%`)** on `TP=2 v1.1`, and **`75.4 MiB` / `182.1 MiB`** in `Mode A`.
+- **`sparkDash`-Supervisor 3-Topology Fleet Switcher (`switch-levier-model.sh`)**: Race-free `sparkDash` API control (`POST /start` before `PUT /llm-supervisor`) across `mode-a`, `mode-b-selfwrite`, `mode-c` (`deepseek`), `qwen4 [--keep-s2]`, and `status`. Automatically clears Node 1's supervisor before launching `TP=2` so Rank 1 is never contested.
+- **`XVM v5` Persistent Mode Sidecar Tournament (`sidecar/xvm5_persistent_tournament.py`)**: Pure-Python stdlib port of `bahira/xeno-lang`'s `XVM v5` / Persistent Mode v2.0 (`XVMPersistentArena` with bounded hot RAM + `zlib` cold slabs + SHA-256 tamper protection + pinned champion, deadline-driven phase machine + horizon guard, deterministic UCB1 across `(layer_band, rank, alpha)`, `ParetoFrontierArchive`, exhaustive `FalsifierOracle`, and hash-chained SHA-256 JSONL WAL with `resume_from_journal`).
+- **4-Slot `SELFWRITE` Low-Rank Sidecar Surgeon**: Zero-pickle `.safetensors` adapters, FP64 Gram-Schmidt orthogonalization (`< 1.7e-17` cosine leakage measured), Frobenius-norm clamping (`0.03–0.05`), and live `alpha.txt` / `bank.json` hot-swapping across both ranks (`0` container restarts).
 
 ---
 
-## Architecture (`2×` DGX Spark GB10 `TP=2`)
+## Architecture: 3 Live Topologies (`sparkDash` Supervised)
 
 ```mermaid
 flowchart LR
-    subgraph Storage["NVMe Lossless Storage"]
-        XNT["XNT1 mode 3 (.safetensors.xnt)\n66.35–66.38% BF16 · 0/8,174 SHA-256 err"]
-        XNF["XNF8 (.xnf8, 512B O_DIRECT)\n202.76 GB → 154.55 GiB (−36.81 GB)"]
-        SC["4-Slot Sidecar Bank\n(sidecar.safetensors · alpha.txt)"]
-    end
-
-    subgraph Head["DGX Spark Rank 0 / Head (GB10 sm_121, 121.69 GiB)"]
-        TMP_H["xeno_xnt_memfd.c\nO_TMPFILE + fdatasync + DONTNEED\n310 MiB Shmem"]
-        CUDA_H["sm_121 CUDA Decoders\nXNT1: 38.586 GB/s · XNF8: 8.07 GB/s"]
-        TF_H["TensorFold TP=2 Rank 0\n+ Vision Encoder (00041.xnt)"]
-    end
-
-    subgraph Worker["DGX Spark Rank 1 / Worker (GB10 sm_121, 121.69 GiB)"]
-        TMP_W["O_TMPFILE + DONTNEED\n295 MiB Shmem"]
-        TF_W["TensorFold TP=2 Rank 1\n(XNF8 O_DIRECT io_uring)"]
-    end
-
-    XNT --> TMP_H --> CUDA_H --> TF_H
-    XNF --> CUDA_H
-    XNT --> TMP_W --> TF_W
-    XNF --> TF_W
-    SC --> TF_H
-    SC --> TF_W
-
-    TF_H <-->|"200 GbE RoCEv2 (TP=2)"| TF_W
-    TF_H --> API["OpenAI API :8888/v1\n1,048,576 ctx · PARALLEL=4\nC=4: 104.08 tok/s · Needle 9/9"]
+    SW["switch-levier-model.sh\n(sparkDash ModelSupervisor API)"]
+    SW --> MA["Mode A · Dual-Spark Simultané\nNode 0: Qwen4-35B-XENO (512K, 199.5 tok/s C=8)\nNode 1: DeepSeek-1.55bpw-XENO (512K, 75.2 tok/s C=4)\nCombined: 274.62 tok/s · 0 OOM"]
+    SW --> MB["Mode B · XVM v5 Persistent Surgery\nXVMPersistentArena + UCB1 + Pareto\nFalsifierOracle (orth<=1e-12, frob<=0.05)\nSHA-256 JSONL WAL · sidecar_ctl.py :8899"]
+    SW --> MC["Mode C · TP=2 Flagship (2.9 bpw)\n200 GbE RoCEv2 · 1M ctx · PARALLEL=4\nO_TMPFILE Shmem 314/297 MiB\nDecode 48.85 tok/s · Needle 9/9"]
 ```
 
 ---
 
 ## Quickstart
 
-### 1. Configure & Launch (`TP=2`, 2× DGX Spark)
+### 1. 3-Topology Fleet Switcher (`sparkDash` Supervisor-Native)
+
+Configure endpoints in env vars or `~/.config/levier-fleet.env` (`SPARKDASH_URL`, `SPARK1_ID`, `SPARK2_ID`, `SPARK1_URL`, `SPARK2_URL`, `SIDECAR_URL`):
 
 ```bash
-git clone https://github.com/Levier-IA/DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks.git
-cd DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks
-cp scripts/local.sh.example scripts/local.sh
-# Set WORKER=<user>@<worker_ip> and FABRIC_PEER=<worker_roce_ip> in scripts/local.sh
-./start.sh
+./switch-levier-model.sh mode-a              # Dual-Spark Simultané: Qwen4 (Node 0) + DeepSeek-1.55bpw-XENO (Node 1)
+./switch-levier-model.sh mode-b-selfwrite    # Run XVM v5 Persistent Sidecar tournament against :8899
+./switch-levier-model.sh mode-c              # Alias: deepseek — TP=2 DeepSeek-2.9bpw-XENO (clears Node 1 supervisor)
+./switch-levier-model.sh qwen4 [--keep-s2]   # Single-Spark Qwen4 on Node 0 (optionally leave Node 1 serving)
+./switch-levier-model.sh status              # sparkDash supervision, :8888 /v1/models (both nodes), :8899 sidecar
 ```
 
-`start.sh` reads `scripts/local.sh` (gitignored), configures head/worker `.xnt` + `.xnf8` Engram + 4-slot Sidecar mounts, and invokes `./upstream_start.sh` (from `MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks`). To stop cleanly:
+### 2. Run `XVM v5` Persistent Sidecar Tournament
 
 ```bash
-./stop.sh
+# Offline deterministic dry-run (verifies arena budget, Pareto archive, FalsifierOracle & SHA-256 WAL)
+python3 sidecar/xvm5_persistent_tournament.py \
+  --dry-run --deadline-s 1.0s --ram-budget-mb 2.0 --wal-path /tmp/xvm5.wal.jsonl
+
+# Verify WAL integrity
+python3 sidecar/xvm5_persistent_tournament.py --verify-wal --wal-path /tmp/xvm5.wal.jsonl
+
+# Live Mode B2 tournament against running sidecar_ctl.py (:8899)
+python3 sidecar/xvm5_persistent_tournament.py \
+  --api-url http://127.0.0.1:8899 --request-json my_selfwrite.json --deadline-s 30m --wal-path /tmp/live.wal.jsonl
 ```
 
-### 2. Switch Models on `:8888` (`DeepSeek` ↔ `Qwen4`)
-
-```bash
-./switch-levier-model.sh deepseek   # TP=2 DeepSeek-V4.1-Flash-1214-DERISKED-XENO
-./switch-levier-model.sh qwen4      # 1x DGX Spark Qwen4-35B-A3B-XENO-v7e4
-./switch-levier-model.sh status     # Container, :8888 /v1/models & :8899 sidecar status
-```
-
-### 3. Build & Test `XNF8` Codec + `SELFWRITE` Sidecar (CPU-only)
+### 3. Build & Test `XNF8` Codec + `SELFWRITE` + `XVM v5` (CPU-only)
 
 ```bash
 gcc -O3 -std=c99 -Wall -Wextra -Werror -fPIC -shared xeno/core/xeno_fp8.c -o xeno/core/libxeno_fp8.so -lpthread
@@ -99,76 +81,56 @@ PYTHONPATH=xeno python3 -m pytest xeno/tests/test_xnf8_python.py -q
 python3 -m pytest sidecar/tests -q
 ```
 
+### 4. Portable `TP=2` Launch (`start.sh` / `stop.sh`)
+
+```bash
+cp scripts/local.sh.example scripts/local.sh
+# Set WORKER=<user>@<worker_ip> and FABRIC_PEER=<worker_roce_ip> in scripts/local.sh
+./start.sh
+./stop.sh
+```
+
 ---
 
-## Certified Benchmarks (2× DGX Spark GB10 `sm_121`)
+## Certified Benchmarks (1× & 2× DGX Spark GB10 `sm_121`)
 
-All live metrics below come verbatim from [`benchmarks/certified_deepseek_xeno_tp2_bench.json`](benchmarks/certified_deepseek_xeno_tp2_bench.json) and [`benchmarks/xnt_pack_report.json`](benchmarks/xnt_pack_report.json) (`1,048,576` context, `1,048,576` pool, `PARALLEL=4`, `200 GbE RoCEv2`, `XNF8 O_DIRECT io_uring` `cap=524288`, `O_TMPFILE` `XNT_CACHE_CAP=4`, zero errors).
+All Levier-IA numbers below come verbatim from [`benchmarks/certified_deepseek_xeno_tp2_v11_bench.json`](benchmarks/certified_deepseek_xeno_tp2_v11_bench.json), [`benchmarks/certified_mode_a_dual_spark_bench.json`](benchmarks/certified_mode_a_dual_spark_bench.json), [`benchmarks/certified_deepseek_xeno_tp2_bench.json`](benchmarks/certified_deepseek_xeno_tp2_bench.json), and [`benchmarks/xnt_pack_report.json`](benchmarks/xnt_pack_report.json).
 
-### Lossless Storage & Decode Bandwidth
+### 4-Way Comparison vs Mia Reference
 
-| Layer / Codec | Raw Baseline | Lossless XENO | Savings / Ratio | CPU NEON | CUDA `sm_121` | Speedup |
+| Configuration | Quant / Engram / BF16 | `C=1` | `C=2` | `C=4` | Prefill `2K / 8K / 32K` | Notes |
+|---|---|---:|---:|---:|---:|---|
+| **Mia `1×` Spark** (upstream ref*) | `1.55 bpw` / `.bin` / raw + `spark-attic` | `34.0` | `49.0` | `59.8` | `2,058 (4K) / 2,145 (8K)` | SparkDash Prose `T=1.0`, thinking on |
+| **Levier Mode A `1×` XENO** (Node 1, **simultaneous***) | `1.55 bpw` / `.xnf8` / `.xnt` (NO `spark-attic`) | **`34.47`** (`33.51` single) | **`52.12`** | **`75.17`** | **`1,064 / 1,572 / 1,634`** | `tools/bench.py`, Vision PNG `"Red"`, Tool JSON `PASS`, `−33.8 GB` Engram + `−808 MiB` BF16 |
+| **Mia `2×` Spark** (upstream ref*) | `2.9 bpw` / `.bin` / raw | `64.5` | `91.8` | `117.9` | `2,376–3,022` (`2K–256K`) | SparkDash Prose `T=1.0`, thinking on |
+| **Levier Mode C `2×` XENO `v1.1`** (`TP=2`*) | `2.9 bpw` / `.xnf8` / `.xnt` (`O_TMPFILE`) | **`44.44`** (`48.85` single) | **`70.38`** | **`97.55`** (`v1.0: 104.08`) | **`848 / 811 / 945`** (`v1.0: 875 / 884 / 983`) | `tools/bench.py`, `Needle 9/9`, `Shmem 314/297 MiB`, `−36.81 GB` Engram + `−0.79 GB` BF16 |
+
+*\*Benchmark harness note: Mia reference numbers are from upstream `One-DGX-Spark` README (`SparkDash Prose`, `T=1.0`, thinking on); Levier-IA numbers are from `tools/bench.py` (`errors: 0`).*
+
+### `Mode A` Dual-Spark Simultané (Zero OOM, Zero Restarts)
+
+Both models verified **`supervision.status === "serving"` simultaneously** under `sparkDash` (`34` memory samples during concurrent streaming load):
+
+| Node / Model | `C=1` | `C=2` | `C=4` | `C=8` | `MemAvailable` (pre / min / post) | Max `Shmem` |
 |---|---:|---:|---:|---:|---:|---:|
-| Engram FP8+UE8M0 (`XNF8`, 4 shards) | `202.76 GB` `.bin` (`203.07 GB` HF raw) | `165.94 GB` (`154.55 GiB`) | **`-36.81 GB`** (`81.84%`) | `0.36 GB/s` (1T) | **`8.07 GB/s`** | **`22.4×`** vs 1T CPU |
-| BF16 `00001`+`00041` (`XNT1 mode 3`) | `2,360,719,872 B` BF16 | `1,566,622,244 B` BF16 | **`-0.79 GB`** (`66.35–66.38%`) | `5.823 GB/s` (opt) / `3.184 GB/s` (stock) | **`38.586 GB/s`** | **`12.1×`** vs stock CPU |
+| **Node 0**: `Qwen4-35B-A3B-XENO-v7e4` (`512K`) | `46.21` | `83.82` | `111.24` | **`199.45`** | `75.52 / 73.81 / 73.87 GiB` | **`75.4 MiB`** |
+| **Node 1**: `DeepSeek-1.55bpw-XENO` (`512K`, `TP=1`) | `34.47` (`33.51` single) | `52.12` | **`75.17`** | — | `3.68 / 1.32 / 4.82 GiB` | **`182.1 MiB`** |
+| **Combined Simultaneous Decode** | **`80.68`** (`79.72` single sum) | **`135.94`** | **`186.41`** | **`274.62`** (`8+4`) | `0` OOM / `0` memguard kills | **`257.5 MiB`** |
 
-Per-shard `XNF8` Engram pack (`group_rows=64`, all `81.84–81.85%`):
+Functional checks on **Node 1** while **Node 0** served concurrently: `smoke.py` **`PASS` (`rc=0`)**, tool-call JSON array **`PASS`** (`set_tags`), native CUDA Vision `64×64` PNG **`PASS` (`"Red"`, `9.084 s`)**.
 
-| Shard | `.bin` Bytes | `.xnf8` Bytes | Ratio | Encode Time |
-|---|---:|---:|---:|---:|
-| `engram-l1-r0of2.xnf8` | `50,688,463,456 B` | `41,484,458,496 B` | `81.84%` | `83.06 s` |
-| `engram-l14-r0of2.xnf8` | `50,689,856,320 B` | `41,489,396,736 B` | `81.85%` | `119.95 s` |
-| `engram-l1-r1of2.xnf8` | `50,689,173,088 B` | `41,484,985,344 B` | `81.84%` | `79.05 s` |
-| `engram-l14-r1of2.xnf8` | `50,690,555,920 B` | `41,486,111,744 B` | `81.84%` | `98.62 s` |
-| **Total (4 shards)** | **`202,758,048,784 B`** | **`165,944,952,320 B`** | **`81.84%`** | **`380.68 s`** |
+### `TP=2 v1.1` Empirical Finding: Why `11.87×` Faster Decompression Didn't Raise Prefill
 
-### Zero-Shmem `O_TMPFILE` Boot & Unified-RAM Footprint (`121.69 GiB` per node)
+In `v1.1`, `xnf8_scatter_rows_mt` raised real GB10 `aarch64` NEON L1 `.xnf8` scatter bandwidth from **`0.39 GB/s` (1T) → `1.50 GB/s` (4T) → `2.95 GB/s` (8T) → `4.60 GB/s` (16T, `11.87×`)**, lifting single-stream decode from `47.73 → 48.85 tok/s` (`+2.3%`, `draft accept 0.564`).
 
-| Metric | Naive `memfd` Peak | Certified Rank 0 (Head) | Certified Rank 1 (Worker) |
-|---|---:|---:|---:|
-| Cold Boot (incl. `top` & calibration) | — | **`392.0 s`** | — |
-| Warm `TP=2` Boot (serve / wall) | — | **`329.5 s`** / **`355.29 s`** | — |
-| Weights Load (`44/44` prepared hits, `100.2 GiB`) | — | `107.1 s` (`89.1 s` hits) | `106.6 s` (`89.0 s` hits) |
-| `.xnt` Decodes per Rank | `7` | **`2`** | **`2`** |
-| `Shmem` Usage | `12,287 MiB` | **`310 MiB`** (`-97.5%`) | **`295 MiB`** (`-97.6%`) |
-| `MemAvailable` | — | **`7.8 GiB`** | **`9.8 GiB`** |
-| Worst Serving Point (`memguard` floor `2.0 GiB`) | — | **`6.07 GiB`** | **`8.09 GiB`** |
-| KV Pool (`1,048,576` tok, `1,790 B/tok`) | — | **`1.75 GiB`** | — |
+However, `/proc/diskstats` during a random uncached `12,507`-token prefill (`13.53 s`, `924.4 tok/s`) exposed the **true wall-clock ceiling**:
+- **`nvme0n1`**: **`164,025` reads**, **`2,278.6 MB`**, **`avg_read_kb = 13.57 KB`**, **`read_ms = 184,597 ms`** (**`QD = 13.64`**, **`168.4 MB/s`**, **`12,123 IOPS`**).
+- CPU decompression now takes only **`~0.50 s` (`3.7%`)** of prefill. The remaining **`~96%`** is **64-row `.xnf8` packet read amplification (`~51×` vs `264 B` raw row)** hitting the `O_DIRECT` random `13.6 KB` NVMe IOPS ceiling (`O_DIRECT` remains mandatory with `7.38–7.77 GiB` `MemAvailable`).
+- **Exact `v1.2` engineering lever**: smaller `group_rows=4/8` `.xnf8` packets and/or deeper `io_uring` submission depth (`QD=64–128`).
 
-### `TP=2` Throughput & Long-Context Recall (`1,048,576` Context, `PARALLEL=4`, `0` Errors)
+### `XVM v5` Persistent Mode Dry-Run Verification
 
-| Metric | Aggregate / Median | Per-Stream / TTFT | Notes |
-|---|---:|---:|---|
-| Single-request Decode (`bench.py`) | **`47.73 tok/s`** | TTFT **`0.25 s`** | Draft accept **`0.56`** (`0.556`) |
-| Multi `C=1` | **`48.64 tok/s`** | `48.64 tok/s` | — |
-| Multi `C=2` | **`70.17 tok/s`** | `35.91 tok/s` | — |
-| **Multi `C=4`** | **`104.08 tok/s`** | `27.45 tok/s` | — |
-| Prefill `2K` (`2,048`) | **`875.28 tok/s`** | TTFT `2.25 s` | — |
-| Prefill `8K` (`8,192`) | **`883.73 tok/s`** | TTFT `8.92 s` | — |
-| Prefill `32K` (`32,768`) | **`983.49 tok/s`** | TTFT `31.93 s` | Peak **`1,042.3 tok/s`** (`32K`, depth `0.5`) |
-| Copy-Drafting (`prediction`) | **`133.97 tok/s`** | `256 tok` in `1.911 s` | — |
-| **Needle-in-a-Haystack (`8K`/`32K`/`128K` × `0.1`/`0.5`/`0.9`)** | **`9/9 CORRECT`** | Draft accept **`0.75`** | `0` errors |
-
-### Functional & Sidecar Certification
-
-- **`smoke.py`**: All checks **`PASS`** (`health`, `plain reply`, `no special-token leak`, `max_tokens`, `stop string`, `stream`, `tool call`, `tool result round trip`, `greedy repeat`; `thinking on/off` `INFO` verified).
-- **`toolcheck.py`**: **`OK`** (`add_tags` JSON array verified).
-- **Zero-disk Vision Encoder (`model-00041-of-00041.safetensors.xnt`)**: `"Red"` in **`1.19 s`** (`203` prompt tokens, `ctypes libxeno_xnt_cuda_v3.so`).
-- **Live 4-Slot Sidecar Hot-Swap (`0` container restarts)**: `[1.0, 0.5, 0.0, 0.0] → [0.0, 0.0, 0.0, 0.0] → [1.0, 0.5, 0.0, 0.0]` logged in sync on **both Rank 0 & Rank 1** (`slot 0: dsv41_rigor_r1`, `rank=1`, `max_orth_cos=1.66e-17`; `slot 1: sota_math_gated`, `rank=2`, `ramp_hinge`, `max_orth_cos=1.69e-17`).
-- **`sparkDash` Monitor**: `HTTP 200 OK`.
-
----
-
-## Next-Gen Roadmap: `One-DGX-Spark` (`1.55 bpw`) + `XVM v1–v5`
-
-Building on [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks) (`108.57 GiB` single-Spark EXL3 `1.55 bpw`, patches `0080`–`0102`) and the upstream `bahira` **`XVM v1–v5`** architecture (`xeno-osfs@ce44942`, `xeno-lang@7bf6714`, `xeno@3689c2f`):
-
-- **Zero-Download `TP=1` Engram Merge (`r0of1.xnf8`, `~155 GiB`)**: Reconstruct locally from verified `r0of2.xnf8 + r1of2.xnf8` without raw `.bin` intermediates (handling non-64-row-aligned split boundaries via `xeno_fp8.h`).
-- **`XNF8_OPEN_DIRECT` + `xnf8_read_groups_batch` (`bahira/xeno@3689c2f`)**: Wire upstream batched `O_DIRECT` Engram reads directly into TensorFold's `engram_io.zig` to minimize syscall overhead and protect the `121 GiB` unified-RAM budget.
-- **Single-Spark UMA Headroom (`0080`/`0081`/`0085`/`0086`/`0088`/`0101` + `XenoNibbleLRU8`)**: Combining CUDA VMM paged RoPE (`+449 MiB`), streaming BF16 Vision (`0 MiB` idle), and a C/Zig port of `XenoNibbleLRU8` (`expert_pager.py`) enables **3 dual-Spark topologies**:
-  - **Mode A**: Head running `Qwen4-35B-A3B-XENO-v7e4` (`512K` ctx, `448.75 tok/s` `x8`) + Worker running `DeepSeek-1.55bpw-XENO` (`1M` ctx) simultaneously.
-  - **Mode B**: `DP=2` dual `DeepSeek-1.55bpw-XENO`, or Head serving live while Worker executes **`XVM v5` `@persistent`** `SELFWRITE` Sidecar tournaments (`XVMPersistentArena`).
-  - **Mode C**: `TP=2` `DeepSeek-2.9bpw-XENO` (current certified max-precision flagship).
+`python3 sidecar/xvm5_persistent_tournament.py --dry-run` verified end-to-end: **`1,957` steps**, `11` accepted, **`253` false champions blocked** by `FalsifierOracle`, `compression_ratio = 0.3324`, `champion_strategy = tight_r1_a10` (`score = 0.9717`), `champion_verified = True`, `safe_landed = True`, and valid SHA-256 WAL chain.
 
 ---
 
@@ -177,17 +139,18 @@ Building on [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark`](https://github.
 | Path | Description |
 |---|---|
 | `start.sh` / `stop.sh` | Portable `TP=2` launcher & stopper configured via gitignored `scripts/local.sh` |
-| `switch-levier-model.sh` | 1-command port `:8888` switcher between `DeepSeek-V4.1-Flash` (`TP=2`) and `Qwen4-35B-A3B` (`1×`) |
-| `xeno/core/xeno_fp8.{h,c}` | C99 lossless `XNF8` FP8 E4M3 + UE8M0 codec (`O_DIRECT` + `xnf8_open_ex`/`xnf8_read_groups_batch` from `bahira/xeno@3689c2f`) |
+| `switch-levier-model.sh` | `sparkDash`-supervisor-native 3-topology switcher (`mode-a`, `mode-b-selfwrite`, `mode-c`/`deepseek`, `qwen4 [--keep-s2]`, `status`) |
+| `xeno/core/xeno_fp8.{h,c}` | C99 lossless `XNF8` codec with `O_DIRECT`, `xnf8_read_groups_batch`, and persistent 16T `xnf8_scatter_rows_mt` |
 | `xeno/core/cuda/xeno_xnf8_cuda.cu` | Batched Blackwell `sm_121` CUDA `XNF8` decoder (`8.07 GB/s`, `memcmp == 0`) |
-| `xeno/core/xeno_xnt_memfd.{c,zig}` | Zero-Shmem `O_TMPFILE` + `fdatasync` + `POSIX_FADV_DONTNEED` `.xnt → .safetensors` loader with `memfd` fallback |
-| `xeno/cli/xeno_xnf8.c` / `xeno/xnf8.py` | CLI packer/verifier and Python wrapper for `.xnf8` Engram tables |
-| `xeno/tests/` | Bit-exact C99 (`test_xnf8.c`) and Python (`test_xnf8_python.py`) suites |
-| `patches/tensorfold_dsv41_xeno.patch` | TensorFold `deepseek_v41` patch integrating `XNT1` `O_TMPFILE` & `XNF8` Engram I/O |
+| `xeno/core/xeno_xnt_memfd.{c,zig}` | Zero-Shmem `O_TMPFILE` + `fdatasync` + `POSIX_FADV_DONTNEED` `.xnt → .safetensors` loader |
+| `xeno/cli/xeno_xnf8.c` / `xeno/xnf8.py` | CLI packer/verifier/`merge` (`TP=2 → TP=1`) and Python wrapper |
+| `xeno/tests/` | Bit-exact C99 (`test_xnf8.c`, 10/10 checks incl. MT scatter & odd-split merge) and Python suites |
+| `patches/tensorfold_dsv41_xeno.patch` | Sanitized `TP=2` TensorFold `deepseek_v41` patch (`XNT1` `O_TMPFILE` + `XNF8` 16T MT scatter) |
+| `patches/onespark_dsv41_xeno.patch` | Sanitized `TP=1` `One-DGX-Spark` (`1.55 bpw`, `0001..0102`) XENO rebase patch (incl. patch `0086` Vision `.xnt`) |
 | `patches/vision_encoder_xnt.patch` | Zero-disk `XNT1` streaming loader patch for `tools/vision/vision_encoder.py` |
-| `sidecar/` | Open-source Apache-2.0 `SELFWRITE` Low-Rank Sidecar Surgeon + CPU-only `pytest` suite |
-| `benchmarks/` | `xnt_pack_report.json`, `certified_deepseek_xeno_tp2_bench.json`, and 4-panel `hero_deepseek_xeno_tp2_gb10.png` |
-| `scripts/local.sh.example` | Sanitized cluster environment template |
+| `sidecar/xvm5_persistent_tournament.py` | Pure-Python `XVM v5` Persistent Mode sidecar tournament runner (`--dry-run` + live `:8899`) |
+| `sidecar/` | Open-source Apache-2.0 `SELFWRITE` Low-Rank Sidecar Surgeon + CPU-only `pytest` suite (`54` passed) |
+| `benchmarks/` | Certified `TP=2 v1.0`, `TP=2 v1.1`, `Mode A Dual-Spark` JSONs, `xnt_pack_report.json`, and 4-panel hero PNG |
 
 ---
 
@@ -195,19 +158,18 @@ Building on [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark`](https://github.
 
 - [`bahira/xeno#95`](https://github.com/bahira/xeno/pull/95) (**merged**) — GB10 Arm64 tuning, direct mode-3 pack & batched `sm_121` CUDA `XNT1` decoder (`38.6 GB/s`)
 - [`bahira/xeno#97`](https://github.com/bahira/xeno/pull/97) (**merged**) — `XNF8` lossless FP8 E4M3 + UE8M0 codec, `512 B` `O_DIRECT` container, C99/NEON/`sm_121` CUDA decoder (`8.07 GB/s`)
-- `bahira/xeno@3689c2f` (incl. `d36df08`, `973cc69`) — Upstream `xnf8_open_ex` (`O_DIRECT`) + `xnf8_read_groups_batch` batched gather synced into `xeno/core/` & `xeno/tests/`
+- [`Levier-IA/xeno:feat/xnf8-mt-scatter-and-merge`](https://github.com/bahira/xeno/compare/main...Levier-IA:xeno:feat/xnf8-mt-scatter-and-merge?expand=1) (`c13ce63`) — 16T persistent-pool `xnf8_scatter_rows_mt` (`11.87×` GB10 NEON) & zero-download `xeno-xnf8 merge` CLI
 
 ---
 
 ## Résumé en français
 
-**`DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks`** déploie **`DeepSeek-V4.1-Flash-1214`** au format sans perte **`XNT1 mode 3` (`v7e4`) + `XNF8` (`O_DIRECT`)** en **`TP=2`** sur **2× NVIDIA DGX Spark (GB10 `sm_121`, 121,69 GiB de RAM unifiée par nœud)** :
+**`DeepSeek-V4.1-Flash-XENO-2x-DGX-Sparks`** réunit **`XNT1 mode 3` (`v7e4`)**, **`XNF8` (`O_DIRECT`, pool MT 16 threads)**, le superviseur **`sparkDash` 3 topologies** et le runner **`XVM v5` Persistent Mode** sur **1× et 2× NVIDIA DGX Spark (GB10 `sm_121`)** :
 
-- **Double compression sans perte (`memcmp == 0`)** : tables Engram **`XNF8`** (`202,76 Go` `.bin` → **`154,55 GiB` `.xnf8`**, **`-36,81 Go`**, **`81,84 %`**, décodage CUDA `sm_121` **`8,07 Go/s`**, **`22,4×`** vs CPU NEON 1T `0,36 Go/s`) et shards BF16 **`XNT1 mode 3`** (`00001` + `00041` à **`66,35–66,38 %`**, **`-0,79 Go`**, **`0 / 8 174`** divergence SHA-256, **`38,586 Go/s`**).
-- **Démarrage zéro-`Shmem` (`O_TMPFILE`)** : des fichiers NVMe anonymes non liés (`O_TMPFILE` + `fdatasync` + `POSIX_FADV_DONTNEED`) réduisent `Shmem` de **`12 287 MiB`** (pic) à **`310 MiB`** (Rank 0, `-97,5 %`) / **`295 MiB`** (Rank 1, `-97,6 %`) et abaissent les décodages `.xnt` de **`7` → `2`/rang** (`MemAvailable` `7,8 / 9,8 GiB`, pire point `6,07 / 8,09 GiB`, plancher `2,0 GiB`).
-- **Amont `bahira/xeno`** : PRs **`#95`** et **`#97`** fusionnées, plus synchronisation de **`bahira/xeno@3689c2f`** (`xnf8_open_ex` `O_DIRECT` + `xnf8_read_groups_batch`).
-- **Benchmarks certifiés (`1,048,576` ctx, `TP=2`, `0` erreur)** : démarrage à chaud **`329,5 s`** serve / **`355,29 s`** wall (`392,0 s` à froid), décodage **`47,73 tok/s`** (`C=1` `48,64`, `C=2` `70,17`, **`C=4` `104,08 tok/s`**), pré-remplissage **`875,28 / 883,73 / 983,49 tok/s`** (`2K/8K/32K`, pic `1 042,3`), copy-drafting **`133,97 tok/s`**, vision `.xnt` `"Red"` en **`1,19 s`**, **`Needle 9/9`** (`8K/32K/128K` × `0.1/0.5/0.9`, accept `0,75`).
-- **Bascule 1 commande, Sidecar 4 slots & feuille de route `XVM`** : `./switch-levier-model.sh {deepseek|qwen4|status}`, hot-swap `alpha` à chaud synchronisé sur les 2 rangs (`0` redémarrage), et feuille de route vers **`One-DGX-Spark` (`1,55 bpw`) + `XVM v1–v5`** (3 topologies dual-Spark).
+- **Mode A (`Dual-Spark Simultané`, certifié sans OOM ni redémarrage)** : Nœud 0 sert **`Qwen4-35B-A3B-XENO-v7e4`** (`512K`, `46,21 / 83,82 / 111,24 / 199,45 tok/s` à `C=1/2/4/8`, `Shmem 75,4 MiB`) **en parallèle** du Nœud 1 qui sert **`DeepSeek-1.55bpw-XENO`** (`512K`, sans `spark-attic`, pré-remplissage **`1 064 / 1 572 / 1 634 tok/s`**, `34,47 / 52,12 / 75,17 tok/s` à `C=1/2/4`, vision PNG `"Red"` `9,08 s`, tool JSON `PASS`, `Shmem 182,1 MiB`) → **`274,62 tok/s` combinés** (`Qwen4 C=8 + DeepSeek C=4`).
+- **Mode B (`XVM v5` Persistent Surgery)** : `sidecar/xvm5_persistent_tournament.py` (arène RAM bornée + slabs froids `zlib` SHA-256, UCB1, archive de Pareto, `FalsifierOracle` exhaustif bloquant `253` faux champions en dry-run, WAL JSONL chaîné SHA-256).
+- **Mode C (`TP=2 v1.1`, `2,9 bpw`, `1M` ctx)** : `xnf8_scatter_rows_mt` passe le décodage NEON L1 de **`0,39 → 4,60 Go/s` (`11,87×`)**, décodage **`48,85 tok/s`** (`+2,3 %`), multi `C=1/2/4` **`44,44 / 70,38 / 97,55 tok/s`**, pré-remplissage **`848 / 811 / 945 tok/s`**, `Shmem` **`314 / 297 MiB` (`-97,5 %`)**, **`-36,81 Go` Engram + `-0,79 Go` BF16**, **`Needle 9/9`**. L’analyse `/proc/diskstats` montre que la décompression CPU ne représente plus que **`~0,50 s` (`3,7 %`)** du pré-remplissage — le vrai plafond est l’amplification de lecture `64 lignes` + IOPS NVMe `O_DIRECT` aléatoires (`13,57 Ko`, `QD=13,64`, `168,4 Mo/s`, `12 123 IOPS`), désignant `group_rows=4/8` / `io_uring QD=64–128` comme levier `v1.2`.
+- **Fusion Engram `TP=2 → TP=1` sans téléchargement (`xeno-xnf8 merge`)** : `engram-l1-r0of1.xnf8` (`82,97 Go`, `81,84 %`) et `engram-l14-r0of1.xnf8` (`82,98 Go`, `81,85 %`) reconstruits localement (`0 o` téléchargé HF).
 
 ---
 
