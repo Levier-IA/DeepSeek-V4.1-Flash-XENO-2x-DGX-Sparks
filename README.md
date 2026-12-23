@@ -198,3 +198,8 @@ However, `/proc/diskstats` during a random uncached `12,507`-token prefill (`13.
 ## License & Attribution
 
 This repository's code, patches, scripts, benchmarks, and documentation are licensed under **Apache-2.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). Builds on [TensorFold](https://github.com/ashhart/TensorFold) (Apache-2.0), [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks) (Apache-2.0), [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (MIT), and [`bahira/xeno`](https://github.com/bahira/xeno) (MIT). No model weights or private adapter banks are distributed in this repository.
+
+### Mode A Orchestrator + Workers Update (`tool-eval-bench` + Zero-Refusal Sidecar + `L2PF=1`)
+- **`tool-eval-bench` (`69` scenarios)**: Node-1 DeepSeek `1.55 bpw` scores **`87/100`** with **`100%` on 11/15 categories** (`C` multi-step, `J` code, `L` multi-turn, `M` recovery); Node-0 Qwen4-35B-XENO + `2.59 MiB` lossless zero-refusal sidecar scores **`88/100` (`★★★★ Good`)** at **`1.49 s`** median turn (`2.48×` faster) with **`88%` prompt-injection resistance (`K`)** and **`98.4%` `XSTest`** (`1/250` real refusal, `-97.6%`).
+- **Orchestrator tuning on Node-1** (`PARALLEL=2 L2PF=1 ENGRAM_CACHE=131072 DSPARK_WIDTH=6`): **`+16.0%`** structured decode (`39.15 → 45.41 tok/s`), **`+7.0%`** code decode (`53.81 → 57.59 tok/s`), and **`+830 MiB`** extra `MemAvailable` (`5.36 GiB`).
+- Full sanitized receipt: [`benchmarks/certified_sidecar_and_tooleval.json`](benchmarks/certified_sidecar_and_tooleval.json).
