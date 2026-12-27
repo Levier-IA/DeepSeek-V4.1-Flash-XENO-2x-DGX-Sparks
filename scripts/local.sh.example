@@ -34,3 +34,7 @@ CONTAINER_NAME="dsv41-xeno-tp2"
 # Zero-disk vision encoder sidecar (streams model-00041.safetensors.xnt)
 VISION=1
 VISION_PORT=18950
+
+# Opt-in XENO CSA2 Q4-SPEAR compressed KV cache (requires patches/0136-xeno-csa2-q4-optin.patch)
+# 0 = upstream FP8 E4M3 (584 B/tok comp rows, default); 1 = Q4-SPEAR (368 B/tok, -37.0% comp rows)
+TF_DSV41_XENO_CSA2_Q4=0
