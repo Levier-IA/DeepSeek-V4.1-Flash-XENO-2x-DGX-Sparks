@@ -28,6 +28,7 @@ CONTAINER_NAME="${CONTAINER_NAME:-dsv41-xeno-tp2}"
 VISION="${VISION:-1}"
 VISION_PORT="${VISION_PORT:-18950}"
 TF_DSV41_XENO_CSA2_Q4="${TF_DSV41_XENO_CSA2_Q4:-0}"
+TF_DSV41_KV_SPLIT="${TF_DSV41_KV_SPLIT:-0}"
 
 : "${WORKER:?Set WORKER=<user>@<worker_ip> in scripts/local.sh}"
 : "${FABRIC_PEER:?Set FABRIC_PEER=<worker_roce_ip> in scripts/local.sh}"
@@ -38,6 +39,7 @@ echo "  Head engram: $HEAD_ENGRAM_DIR (XNF8 O_DIRECT io_uring)"
 echo "  Worker     : $WORKER (RoCE peer $FABRIC_PEER)"
 echo "  Sidecars   : $SIDECAR_PATH"
 echo "  CSA2 Q4 KV : TF_DSV41_XENO_CSA2_Q4=$TF_DSV41_XENO_CSA2_Q4"
+echo "  KV Split   : TF_DSV41_KV_SPLIT=$TF_DSV41_KV_SPLIT"
 
 if [[ -f ./upstream_start.sh ]]; then
   exec env IMAGE="$IMAGE" MODEL_DIR="$MODEL_DIR" WORKER_MODEL_DIR="$WORKER_MODEL_DIR" \
@@ -47,6 +49,7 @@ if [[ -f ./upstream_start.sh ]]; then
     PARALLEL="$PARALLEL" CONTAINER_NAME="$CONTAINER_NAME" VISION="$VISION" \
     VISION_PORT="$VISION_PORT" WORKER="$WORKER" FABRIC_PEER="$FABRIC_PEER" \
     TF_DSV41_XENO_CSA2_Q4="$TF_DSV41_XENO_CSA2_Q4" \
+    TF_DSV41_KV_SPLIT="$TF_DSV41_KV_SPLIT" \
     ./upstream_start.sh "$@"
 fi
 

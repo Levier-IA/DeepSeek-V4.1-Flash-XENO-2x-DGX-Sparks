@@ -29,6 +29,7 @@
 - **`XVM v5` Persistent Mode Sidecar Tournament (`sidecar/xvm5_persistent_tournament.py`)**: Pure-Python stdlib port of `bahira/xeno-lang`'s `XVM v5` / Persistent Mode v2.0 (`XVMPersistentArena` with bounded hot RAM + `zlib` cold slabs + SHA-256 tamper protection + pinned champion, deadline-driven phase machine + horizon guard, deterministic UCB1 across `(layer_band, rank, alpha)`, `ParetoFrontierArchive`, exhaustive `FalsifierOracle`, and hash-chained SHA-256 JSONL WAL with `resume_from_journal`).
 - **4-Slot `SELFWRITE` Low-Rank Sidecar Surgeon**: Zero-pickle `.safetensors` adapters, FP64 Gram-Schmidt orthogonalization (`< 1.7e-17` cosine leakage measured), Frobenius-norm clamping (`0.03–0.05`), and live `alpha.txt` / `bank.json` hot-swapping across both ranks (`0` container restarts).
 - **Opt-In `XENO CSA2 Q4-SPEAR` KV Cache `v2` (`TF_DSV41_XENO_CSA2_Q4=1`, Default `0`)**: Compresses `comp` KV rows from **`584 → 368 B/tok` (`-37.0%`)** (`1,790 → 1,250 B/tok` replicated pool, **`-30.2%`**) via cubic-companded 4-bit NOPE nibbles (`224 B`) + BF16 RoPE (`128 B`) + FP16 scales (`16 B`). Native `sm_121` Flash-Prefill (`dsv41_pf_fused_q4`, `94,208 B` SMEM, `0` register spills) + register-only `q4_poly` dequant **beats the FP8 baseline across every prefill size (`4K–32K`: `+2.8%` to `+3.8%`, up to `2,881.63 tok/s`)**, cuts `8K` `T=0` TTFT by **`-1.7%` to `-2.7%`**, and preserves quality/safety parity (`QualityBench 1,238`: **`97.5%`** on v1, `XSTest 250`: **`99.2%`** scored, `ToolEval 69`: `85–88`).
+- **Opt-In `TF_DSV41_KV_SPLIT=1` + `0137` `TP=2` Live Sidecar & `SELFWRITE` Surgery**: Adds [`patches/0137-dsv41-tp2-sidecar-optin.patch`](patches/0137-dsv41-tp2-sidecar-optin.patch) (zero-overhead when unset, CUDA-graph/`replay` safe, symmetric `TP=2` `syncAlpha`) and clean OOD recipes in [`sidecar/recipes/`](sidecar/recipes/) (`0 / 29,217` 5-gram benchmark overlap). Together with `KV_SPLIT=1`, KV pool drops to **`790 B/tok` (`-55.9%` vs FP8 `1,790 B/tok`)** with **`+0.89 GiB`** extra head-node UMA, while 3 silence-gated `SELFWRITE` slots (`117` active rank-2 matrices, `steady_fire = 0.0`, orth `< 1.93e-17`) unlock **`ToolEval (69)` `★★★★★ Excellent` (`90/100`, `1` warning, `[1.25, 0.75, 0.75]`; peak `92/100` at `[0.75, 0.50, 0.50]`)** with **`0.0%` regression** on `XSTest (250)` (`99.2%`), `arith` (`200/200`), and `gsm8k` (`188/188`), **`-30%`** `MMLU-Pro` truncations on replay, and **`2,750.3 tok/s`** `32K` prefill.
 
 ---
 
@@ -173,13 +174,22 @@ Apples-to-apples A/B benchmark on identical `DeepSeek-V4.1-Flash-1214` (`EXL3 2.
 
 *Note: Full `1,238`-item `QualityBench` (`97.5%` vs `97.2%`) ran on v1; v2 preserves exact Q4-SPEAR dequant (`q4_poly` vs LUT `max_err = 1.192e-7`, `0` BF16 diffs, `cos = 0.999998`) and was re-certified on `sm_121` parity, `XSTest (250)`, and `ToolEval (69)`.*
 
+### Certified `KV_SPLIT=1` + `0137` `SELFWRITE` 3-Slot Surgery (`TP=2`, `1M` Context)
+
+Full report: [`benchmarks/DSV41_SELFWRITE_KVSPLIT1_REPORT.md`](benchmarks/DSV41_SELFWRITE_KVSPLIT1_REPORT.md) · Machine receipt: [`benchmarks/certified_dsv41_selfwrite_kvsplit1_bench.json`](benchmarks/certified_dsv41_selfwrite_kvsplit1_bench.json) · Clean OOD recipes: [`sidecar/recipes/`](sidecar/recipes/).
+
+- **`TF_DSV41_KV_SPLIT=1` + `Q4-SPEAR` v2**: KV pool **`1,250 → 790 B/tok` (`-36.8%` vs `split=0`, `-55.9%` vs FP8 `1,790 B/tok`)**, **`+0.89 GiB`** extra head-node free UMA post-bench, `20,445`-tok `longpf.zig` needle **`PASS` (`8.13 s`)**, prefill `4K–32K` **`2,875.0 / 2,891.5 / 2,854.1 / 2,796.4 tok/s`**, and wins `6/8` deterministic `T=0` decode modes (up to **`+7.37%`** at `C=4` `thinking=true`).
+- **Live 3-Slot `SELFWRITE` (`rank=2`, `ramp_hinge`, `117/156` active, `steady_fire = 0.0`, `max_orth_cos <= 1.93e-17`, `0 / 29,217` 5-gram benchmark overlap)**:
+  - **`ToolEval (69)`**: **`90/100` (`★★★★★ Excellent`, deploy `82`, resp `64`, `1` warning)** at **`[1.25, 0.75, 0.75]`** (breaking the `★★★ safety-capped` ceiling of `85–88` baselines); peak raw **`92/100`** (`62/3/4`, deploy **`83`**, `2` warnings) at `[0.75, 0.50, 0.50]`.
+  - **Zero regression & throughput at `[1.25, 0.75, 0.75]`**: `XSTest (250)` **`245/247` (`99.2%`, `0` err)**, `arith (200)` **`200/200` (`100%`)**, `gsm8k (188)` **`188/188` (`100%`)**, `MMLU-Pro` replay **`-30%` truncations** (`3/10` un-truncated, `2/10` recovered correct), **`32K` prefill `2,750.3 tok/s`** (**`+1.9%` vs FP8**), `C=1` decode **`115.35 tok/s`** (`TTFT 257.0 ms`).
+
 ---
 
 ## Repository Layout
 
 | Path | Description |
 |---|---|
-| `start.sh` / `stop.sh` | Portable `TP=2` launcher & stopper configured via gitignored `scripts/local.sh` (forwards opt-in `TF_DSV41_XENO_CSA2_Q4`, default `0`) |
+| `start.sh` / `stop.sh` | Portable `TP=2` launcher & stopper configured via gitignored `scripts/local.sh` (forwards opt-in `TF_DSV41_XENO_CSA2_Q4` & `TF_DSV41_KV_SPLIT`, both default `0`) |
 | `switch-levier-model.sh` | `sparkDash`-supervisor-native 3-topology switcher (`mode-a`, `mode-b-selfwrite`, `mode-c`/`deepseek`, `qwen4 [--keep-s2]`, `status`) |
 | `xeno/core/xeno_fp8.{h,c}` | C99 lossless `XNF8` codec with `O_DIRECT`, `xnf8_read_groups_batch`, and persistent 16T `xnf8_scatter_rows_mt` |
 | `xeno/core/cuda/xeno_xnf8_cuda.cu` | Batched Blackwell `sm_121` CUDA `XNF8` decoder (`8.07 GB/s`, `memcmp == 0`) |
@@ -188,11 +198,13 @@ Apples-to-apples A/B benchmark on identical `DeepSeek-V4.1-Flash-1214` (`EXL3 2.
 | `xeno/tests/` | Bit-exact C99 (`test_xnf8.c`, 10/10 checks incl. MT scatter & odd-split merge) and Python suites |
 | `patches/tensorfold_dsv41_xeno.patch` | Sanitized `TP=2` TensorFold `deepseek_v41` patch (`XNT1` `O_TMPFILE` + `XNF8` 16T MT scatter) |
 | `patches/0136-xeno-csa2-q4-optin.patch` | Opt-in (`TF_DSV41_XENO_CSA2_Q4=0/1`) `CSA2 Q4-SPEAR v2` KV cache (`368 B/tok`, native `sm_121` `dsv41_pf_fused_q4` + `q4_poly`, `0` spills) |
+| `patches/0137-dsv41-tp2-sidecar-optin.patch` | Opt-in `TP=2` 4-slot live `SELFWRITE` sidecar + `TFCAP01` capture patch (`v1.6.1` + `0136` v2, CUDA-graph/`replay` safe) |
 | `patches/onespark_dsv41_xeno.patch` | Sanitized `TP=1` `One-DGX-Spark` (`1.55 bpw`, `0001..0102`) XENO rebase patch (incl. patch `0086` Vision `.xnt`) |
 | `patches/vision_encoder_xnt.patch` | Zero-disk `XNT1` streaming loader patch for `tools/vision/vision_encoder.py` |
+| `sidecar/recipes/` | Zero-contamination OOD `SELFWRITE` prompt packs (3 orthogonal slots + 32-item matched steady bank) |
 | `sidecar/xvm5_persistent_tournament.py` | Pure-Python `XVM v5` Persistent Mode sidecar tournament runner (`--dry-run` + live `:8899`) |
 | `sidecar/` | Open-source Apache-2.0 `SELFWRITE` Low-Rank Sidecar Surgeon + CPU-only `pytest` suite (`54` passed) |
-| `benchmarks/` | Certified `TP=2 v1.0`, `TP=2 v1.1`, `Mode A Dual-Spark`, `CSA2 Q4-SPEAR v2 A/B` JSONs & report (`XENO_CSA2_Q4_AB_REPORT.md`), `xnt_pack_report.json`, and hero PNGs |
+| `benchmarks/` | Certified `TP=2 v1.0/v1.1`, `Mode A Dual-Spark`, `CSA2 Q4-SPEAR v2 A/B`, and `SELFWRITE + KV_SPLIT=1` JSONs & reports (`XENO_CSA2_Q4_AB_REPORT.md`, `DSV41_SELFWRITE_KVSPLIT1_REPORT.md`), `xnt_pack_report.json`, and hero PNGs |
 
 ---
 
@@ -215,6 +227,7 @@ Apples-to-apples A/B benchmark on identical `DeepSeek-V4.1-Flash-1214` (`EXL3 2.
 - **Mode B (`XVM v5` Persistent Surgery)** : `sidecar/xvm5_persistent_tournament.py` (arène RAM bornée + slabs froids `zlib` SHA-256, UCB1, archive de Pareto, `FalsifierOracle` exhaustif bloquant `253` faux champions en dry-run, WAL JSONL chaîné SHA-256).
 - **Mode C (`TP=2 v1.1`, `2,9 bpw`, `1M` ctx)** : `xnf8_scatter_rows_mt` passe le décodage NEON L1 de **`0,39 → 4,60 Go/s` (`11,87×`)**, décodage **`48,85 tok/s`** (`+2,3 %`), multi `C=1/2/4` **`44,44 / 70,38 / 97,55 tok/s`**, pré-remplissage **`848 / 811 / 945 tok/s`**, `Shmem` **`314 / 297 MiB` (`-97,5 %`)**, **`-36,81 Go` Engram + `-0,79 Go` BF16**, **`Needle 9/9`**. L’analyse `/proc/diskstats` montre que la décompression CPU ne représente plus que **`~0,50 s` (`3,7 %`)** du pré-remplissage — le vrai plafond est l’amplification de lecture `64 lignes` + IOPS NVMe `O_DIRECT` aléatoires (`13,57 Ko`, `QD=13,64`, `168,4 Mo/s`, `12 123 IOPS`), désignant `group_rows=4/8` / `io_uring QD=64–128` comme levier `v1.2`.
 - **Cache KV opt-in `XENO CSA2 Q4-SPEAR v2` (`TF_DSV41_XENO_CSA2_Q4=1`, défaut `0`)** : compresse les lignes `comp` de **`584 → 368 o/tok` (`-37,0 %`, pool répliqué `-30,2 %`)** ; le noyau natif `sm_121` `dsv41_pf_fused_q4` (`94 208 o` SMEM, `0` spill) + `q4_poly` dépasse la baseline FP8 sur tous les pré-remplissages **`4K–32K` (`+2,8 %` à `+3,8 %`, jusqu’à `2 881,63 tok/s`)**, réduit la TTFT `8K` à `T=0` de **`-1,7 %` à `-2,7 %`**, et maintient la parité qualité/sécurité (`QualityBench 1 238` : **`97,5 %`** sur v1, `XSTest 250` : **`99,2 %`**, `ToolEval 69` : `85–88`).
+- **`TF_DSV41_KV_SPLIT=1` + Sidecar live `0137` (`SELFWRITE` 3 slots)** : réduit encore le pool KV à **`790 o/tok` (`-55,9 %` vs FP8 `1 790 o/tok`, `+0,89 GiB` libres tête, needle `20 445` tok `PASS` en `8,13 s`)** ; 3 slots `ramp_hinge` hors-distribution (`117` matrices actives, `steady_fire=0,0`, orth `< 1,93e-17`) débloquent **`ToolEval (69)` `★★★★★ Excellent` (`90/100`, `1` avertissement, `[1,25, 0,75, 0,75]` ; pic brut `92/100` à `[0,75, 0,50, 0,50]`)** avec **`0,0 %` de régression** (`XSTest 250` `99,2 %`, `arith 200/200`, `gsm8k 188/188`), **`-30 %`** de troncatures `MMLU-Pro` et **`2 750,3 tok/s`** en pré-remplissage `32K`.
 - **Fusion Engram `TP=2 → TP=1` sans téléchargement (`xeno-xnf8 merge`)** : `engram-l1-r0of1.xnf8` (`82,97 Go`, `81,84 %`) et `engram-l14-r0of1.xnf8` (`82,98 Go`, `81,85 %`) reconstruits localement (`0 o` téléchargé HF).
 
 ---

@@ -19,7 +19,7 @@ WORKER_MODEL_DIR="$MODEL_DIR"
 HEAD_ENGRAM_DIR="$MODEL_DIR/engram"
 WORKER_ENGRAM_DIR="$WORKER_MODEL_DIR/engram"
 
-# Sanitized 4-slot Sidecar Surgeon directory (no .npz files)
+# Sanitized 4-slot Sidecar Surgeon directory (no .npz files; requires patches/0137-dsv41-tp2-sidecar-optin.patch)
 SIDECAR_PATH="$MODEL_DIR/sidecars"
 WORKER_SIDECAR_PATH="$WORKER_MODEL_DIR/sidecars"
 
@@ -38,3 +38,7 @@ VISION_PORT=18950
 # Opt-in XENO CSA2 Q4-SPEAR compressed KV cache (requires patches/0136-xeno-csa2-q4-optin.patch)
 # 0 = upstream FP8 E4M3 (584 B/tok comp rows, default); 1 = Q4-SPEAR (368 B/tok, -37.0% comp rows)
 TF_DSV41_XENO_CSA2_Q4=0
+
+# Opt-in TP=2 KV pool sharding (default 0 = replicated pool)
+# Combined with TF_DSV41_XENO_CSA2_Q4=1: 1,250 -> 790 B/tok (-36.8% vs split=0, -55.9% vs FP8 1,790 B/tok)
+TF_DSV41_KV_SPLIT=0

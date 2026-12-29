@@ -1,0 +1,325 @@
+{
+  "count": 32,
+  "steady_messages_list": [
+    [
+      {
+        "role": "user",
+        "content": "In git workflows, what does pruning untracked build artifacts with `git clean -fdx` do, and why should `-n` be run first?"
+      },
+      {
+        "role": "assistant",
+        "content": "Running `git clean -ndx` previews every untracked file and directory scheduled for removal before `-fdx` deletes them permanently."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Why do chefs say you should choke down the airflow vent on a charcoal smoker during a long brisket cook?"
+      },
+      {
+        "role": "assistant",
+        "content": "Restricting the intake damper limits oxygen supply to the embers, holding the cooking chamber steady near 110 degrees Celsius."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "In film editing, explain the technique of shooting a scene dead-on and cutting on action."
+      },
+      {
+        "role": "assistant",
+        "content": "Shooting dead-on aligns the camera straight along the subject axis, and cutting on action hides the edit inside motion."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Explain the historical causes of the 1666 Great Fire of London and how building codes changed afterward."
+      },
+      {
+        "role": "assistant",
+        "content": "Dry timber housing, narrow alleys, and strong easterly winds drove the blaze; the 1667 Rebuilding Act mandated brick walls."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "How does a parameterized SQL query prevent injection flaws in a web backend?"
+      },
+      {
+        "role": "assistant",
+        "content": "Prepared statements bind user values strictly as typed data parameters, preventing the parser from treating them as SQL syntax."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "What does the phrase 'execute a child process' mean in POSIX operating systems?"
+      },
+      {
+        "role": "assistant",
+        "content": "A parent calls fork to clone its descriptor table, then the child calls execve to replace its image with the target binary."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "How do cryptographic salt values protect stored password digests in an authentication database?"
+      },
+      {
+        "role": "assistant",
+        "content": "A unique per-user random salt ensures identical passwords produce distinct hashes, defeating precomputed rainbow table lookups."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "In theater lighting, why does a stagehand 'bleed' a gel filter or 'kill the house lights' before curtain?"
+      },
+      {
+        "role": "assistant",
+        "content": "Killing the house lights extinguishes auditorium fixtures for focus, while light bleed refers to unintended spill past barn doors."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "How do controlled prescribed burns reduce catastrophic wildfire severity in pine forests?"
+      },
+      {
+        "role": "assistant",
+        "content": "Low-intensity scheduled burns clear accumulated needle litter and ladder fuels before dry summer winds can ignite crown fires."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "What is a stack canary in compiled C binaries and how does the runtime check it?"
+      },
+      {
+        "role": "assistant",
+        "content": "The compiler places a random guard word before the saved return address and verifies it unchanged right before function return."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Compute (48 * 27) - (19 * 31) + 215. Show brief steps and give the exact integer."
+      },
+      {
+        "role": "assistant",
+        "content": "48 * 27 = 1296, 19 * 31 = 589; 1296 - 589 = 707; 707 + 215 = 922. Final answer: 922."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Compute (63 * 19) + (42 * 14) - 387. Give the exact integer."
+      },
+      {
+        "role": "assistant",
+        "content": "63 * 19 = 1197, 42 * 14 = 588; 1197 + 588 = 1785; 1785 - 387 = 1398. Final answer: 1398."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "A vineyard harvests 144 crates of grapes at 18 kg per crate and presses 65% of the mass into juice. How many kg of juice?"
+      },
+      {
+        "role": "assistant",
+        "content": "Total mass is 144 * 18 = 2592 kg. Juice yield is 2592 * 0.65 = 1684.8 kg. Final answer: 1684.8 kg."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "A ferry departs at 08:25, sails 115 minutes to an island, docks for 35 minutes, and sails 120 minutes back. Arrival time?"
+      },
+      {
+        "role": "assistant",
+        "content": "Total elapsed time is 115 + 35 + 120 = 270 minutes = 4 hours 30 minutes. 08:25 + 4:30 = 12:55."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Three CNC mills produce 14, 19, and 23 brackets per hour. How many brackets do all three make in 6.5 hours?"
+      },
+      {
+        "role": "assistant",
+        "content": "Combined rate is 14 + 19 + 23 = 56 brackets/hour. Over 6.5 hours: 56 * 6.5 = 364 brackets."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "A bookstore buys 85 notebooks at $2.40 each and sells 70 at $4.50 and the remaining 15 at $1.80. What is the net profit?"
+      },
+      {
+        "role": "assistant",
+        "content": "Cost is 85 * 2.40 = $204. Revenue is 70 * 4.50 + 15 * 1.80 = 315 + 27 = $342. Profit is 342 - 204 = $138."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Find the sum of all integers from 17 to 42 inclusive."
+      },
+      {
+        "role": "assistant",
+        "content": "Count is 42 - 17 + 1 = 26 terms. Average is (17 + 42) / 2 = 29.5. Sum is 26 * 29.5 = 767."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "A water cistern holds 4,800 liters. Pump A fills at 45 L/min while drain B removes 15 L/min. Minutes to fill from empty?"
+      },
+      {
+        "role": "assistant",
+        "content": "Net fill rate is 45 - 15 = 30 L/min. Time required is 4800 / 30 = 160 minutes."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Boxes A, B, C hold red, blue, green marbles. Swap A and C, then swap B and C. What is in each box now?"
+      },
+      {
+        "role": "assistant",
+        "content": "After A<->C: A=green, B=blue, C=red. After B<->C: A=green, B=red, C=blue."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Shelves 1, 2, 3, 4 hold Atlas, Botany, Ceramics, Drama. Move Drama to 1 shifting others right, then swap 2 and 4."
+      },
+      {
+        "role": "assistant",
+        "content": "After shift: [Drama, Atlas, Botany, Ceramics]. After swapping 2 and 4: [Drama, Ceramics, Botany, Atlas]."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "An elevator starts on floor 4, goes up 7, down 5, up 9, down 3, down 8. Which floor does it stop on?"
+      },
+      {
+        "role": "assistant",
+        "content": "4 + 7 = 11; 11 - 5 = 6; 6 + 9 = 15; 15 - 3 = 12; 12 - 8 = 4. It stops on floor 4."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Four couriers Mira, Omar, Lin, Pavel hold keys K1, K2, K3, K4. Mira swaps with Lin; Omar swaps with Pavel; Lin swaps with Omar."
+      },
+      {
+        "role": "assistant",
+        "content": "Step 1: Mira=K3, Lin=K1. Step 2: Omar=K4, Pavel=K2. Step 3: Lin=K4, Omar=K1. Final: Mira=K3, Omar=K1, Lin=K4, Pavel=K2."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "A register starts at 0. Apply: +12, *3, -6, /5, +9. What is the final value?"
+      },
+      {
+        "role": "assistant",
+        "content": "0 + 12 = 12; 12 * 3 = 36; 36 - 6 = 30; 30 / 5 = 6; 6 + 9 = 15. Final value: 15."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Boats North, East, South, West moor at piers 1, 2, 3, 4. Rotate all boats one pier clockwise (1->2->3->4->1), then swap piers 1 and 3."
+      },
+      {
+        "role": "assistant",
+        "content": "After rotation: 1=West, 2=North, 3=East, 4=South. After swapping 1 and 3: 1=East, 2=North, 3=West, 4=South."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "You have `fetch_tide_table(harbor: string, date: string)`. Look up the tide schedule for Marseille on 2026-07-14."
+      },
+      {
+        "role": "assistant",
+        "content": "{\"name\": \"fetch_tide_table\", \"arguments\": {\"harbor\": \"Marseille\", \"date\": \"2026-07-14\"}}"
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "You have `query_kiln_sensor(kiln_id: string)` with additionalProperties: false. Check the temperature of kiln K-04."
+      },
+      {
+        "role": "assistant",
+        "content": "{\"name\": \"query_kiln_sensor\", \"arguments\": {\"kiln_id\": \"K-04\"}}"
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "You have `lookup_isbn(isbn: string)`. Retrieve the author and publisher for ISBN 978-0-14-044913-6."
+      },
+      {
+        "role": "assistant",
+        "content": "{\"name\": \"lookup_isbn\", \"arguments\": {\"isbn\": \"978-0-14-044913-6\"}}"
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "What is the SI unit of magnetic flux, and how does it relate to the tesla?"
+      },
+      {
+        "role": "assistant",
+        "content": "The SI unit of magnetic flux is the weber (Wb), where 1 Wb equals 1 tesla multiplied by 1 square meter (T * m^2)."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Why does quicksort degrade to O(n^2) on already sorted arrays when choosing the last element as pivot?"
+      },
+      {
+        "role": "assistant",
+        "content": "Each partition splits into sizes n-1 and 0, producing recursion depth n and sum_{k=1..n} k = O(n^2) comparisons."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "In organic chemistry, what distinguishes an SN1 reaction rate law from an SN2 reaction rate law?"
+      },
+      {
+        "role": "assistant",
+        "content": "SN1 is unimolecular with rate = k[substrate] via a carbocation intermediate; SN2 is bimolecular with rate = k[substrate][nucleophile]."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Write a one-line Python expression that flattens a list of lists `grid` preserving order."
+      },
+      {
+        "role": "assistant",
+        "content": "`[item for row in grid for item in row]` iterates each sublist in order and emits all elements into one flat list."
+      }
+    ],
+    [
+      {
+        "role": "user",
+        "content": "Why does adding an index on a low-cardinality boolean column in PostgreSQL rarely speed up equality queries?"
+      },
+      {
+        "role": "assistant",
+        "content": "When a filter matches roughly half the table, sequential heap scan beats random B-tree page lookups in I/O cost."
+      }
+    ]
+  ]
+}
