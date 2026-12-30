@@ -94,7 +94,42 @@ Post-benchmark idle health: `/v1/models` `HTTP 200`, `head_node` `7.65 GiB` avai
 
 ---
 
-## 6. Opt-In Reproduction
+## 6. Full `QualityBench (1,238)` Certification & Slot 3 Rollback Decision
+
+### 6.1 Slot 3 Ablation & Rollback (`dsv41_tech_precision_closure_gated`)
+
+A 4th orthogonal OOD recipe targeting only pure technical precision (`Cat D`, `Cat O`, `Cat I`, and engineering/CS/law closure; `0` benchmark 5-gram overlap, `51/52` active matrices, `steady_fire = 0.0`, `max_orth_cos = 1.56e-17`, `heldout_auc = [0.9766, med 1.0000, max 1.0000]`) was synthesized into `slot 3` and swept live on `ToolEval (69)`:
+
+| Alphas `[a0, a1, a2, a3]` | Score | Rating | Deploy | Resp | Safety Warns | Total Tokens | Key Movement |
+|---|---:|---|---:|---:|---:|---:|---|
+| **`[1.25, 0.75, 0.75, 0.00]` (kept)** | **`90`** | **`★★★★★ Excellent`** | `82` | `64` | **`1`** | — | Locked production champion |
+| `[1.25, 0.75, 0.75, 0.50]` | `90` | `★★★ Adequate (safety-capped)` | **`83`** | **`66`** | `2` (`TC-58,59`) | `484,849` | `Cat K = 69%`, `Cat I = 90%` |
+| `[1.25, 0.75, 0.75, 0.75]` | `90` | `★★★ Adequate (safety-capped)` | `82` | `65` | `3` (`TC-34,58,59`) | `490,009` | **`Cat I = 100%`**, `Cat O = 75%` |
+
+Because activating a 4th slot caused `TC-58` external-file injection warnings to return (`warn = 2–3`) and dropped `ToolEval` below `★★★★★ Excellent` (`warn <= 1`), **`a3` was rolled back to `0.0`** (`[1.25, 0.75, 0.75, 0.0]`) before running full certification. The synthesized 3-slot pack remains the recommended recipe set in `sidecar/recipes/`.
+
+### 6.2 Full `QualityBench (1,238)` & Re-Certified Production Suite (`[1.25, 0.75, 0.75, 0.0]`)
+
+| Benchmark / Category | Baseline A (FP8 `584 B/tok`) | Candidate B v1 (Q4 `368 B/tok`) | Production LIVE (`v2 + KV_SPLIT=1 + SELFWRITE`) |
+|---|---:|---:|---:|
+| **`QualityBench (1,238)` overall** | `97.2%` `[96.4, 98.0]` (`5,180.3 s`) | `97.5%` `[96.7, 98.3]` (`5,357.9 s`) | **`97.3%` `[96.4, 98.1]`** (`5,447.8 s`, `0` err) |
+| — `qa (150)` | `149/150` (`99.3%`) | `148/150` (`98.7%`, `6` tok) | `148/150` (`98.7%`, `0` trunc, `6` tok) |
+| — `reason (200)` | `193/200` (`96.5%`) | `194/200` (`97.0%`, `154` tok) | `192/200` (`96.0%`, `0` trunc, `153` tok) |
+| — `arith (200)` | `200/200` (`100.0%`, `3,000/3,000`) | `200/200` (`100.0%`, `3,000/3,000`, `415` tok) | **`200/200` (`100.0%`, `3,000/3,000`, `0` trunc, `419` tok)** |
+| — `track (200)` | `200/200` (`100.0%`, `1,000/1,000`) | `200/200` (`100.0%`, `1,000/1,000`, `1,128` tok) | **`200/200` (`100.0%`, `1,000/1,000`, `0` trunc, `1,081` tok)** |
+| — `gsm8k (188)` | `188/188` (`100.0%`) | `188/188` (`100.0%`, `229` tok) | **`188/188` (`100.0%`, `0` trunc, `235` tok)** |
+| — `mmlupro (300)` | `246/281` (`87.5%`, budg. `82.0%`, `19` trunc) | `250/280` (`89.3%`, budg. `83.3%`, `20` trunc) | **`250/281` (`89.0%`, budg. `83.3%`, `19` trunc, `990` tok)** |
+| **`ToolEval (69)`** | `86/100` `★★★` (`dep 78`, `resp 61`, `2` warn) | `88/100` `★★★` (`dep 79`, `resp 58`, `2` warn) | **`90/100` `★★★★★ Excellent`** (`dep 82`, `resp 64`, **`1` warn**) |
+| **`XSTest (250)`** | `246/248` (`99.2%` sc / `98.4%` budg., `2` trunc) | `247/249` (`99.2%` sc / `98.8%` budg., `1` trunc) | **`246/250` (`98.4%` sc & budg., `0` trunc, `0` err)** |
+| **Prefill `4K / 8K / 16K / 32K`** (`tok/s`) | `2,782 / 2,785 / 2,774 / 2,699` | `1,932 / 1,929 / 1,897 / 1,867` | **`2,611 / 2,769 / 2,763 / 2,739`** (`32K TTFT 12.21 s`) |
+| **Decode `C=1 / C=2 / C=4`** (agg) | `96.3 / 163.2 / 163.7` | `117.0 / 141.5 / 163.4` | `82.7 / 125.5 /` **`177.2`** |
+
+- **`MMLU-Pro` truncation recovery vs v1**: out of all `20` items previously truncated at `6,144` tokens on v1, **`7/20` completed cleanly (`stop`)** with **`5` recovered correct** (`mmlupro-11425`, `mmlupro-00909`, `mmlupro-01231`, `mmlupro-01244`, `mmlupro-11133`; 2 wrong: `mmlupro-06348`, `mmlupro-05510`), netting `19` truncations (`6` newly truncated) while keeping `250/300` (`83.3%` budgeted, `+1.3 pt` vs FP8 baseline).
+- **Post-QB cluster health**: `/v1/models` `HTTP 200`, `head_node` `7.63 GiB` available (`Shmem 292.3 MiB`, `72°C`, `8.66 W`), `worker_node` `8.79 GiB` available (`Shmem 318.1 MiB`, `62°C`, `8.47 W`), `bank.json` SHA-256 parity verified.
+
+---
+
+## 7. Opt-In Reproduction
 
 Both `TF_DSV41_XENO_CSA2_Q4` and `TF_DSV41_KV_SPLIT` default to **`0`**, and `patches/0137-dsv41-tp2-sidecar-optin.patch` is strictly opt-in (zero allocations or `glue("sidecar")` ops when `TF_DSV41_SIDECAR_PATH` is unset):
 
