@@ -1,0 +1,1140 @@
+{
+  "schema_version": 1,
+  "upstream_repo": "https://github.com/dkaraush/tinyasr",
+  "tinyasr_api_version": 10,
+  "auxiliary_models": {
+    "vad": "silero_vad.onnx",
+    "lid": "tinylid.bin",
+    "para": "tinypar.tpar"
+  },
+  "packs": {
+    "en-ru-uk.tzf": {
+      "name": "English, Russian, Ukrainian",
+      "langs": ["en", "ru", "uk"],
+      "gz_file": "en-ru-uk.tzf.gz",
+      "legacy": false
+    },
+    "en-es-it-pt.tzf": {
+      "name": "Spanish, Italian, Portuguese (with English)",
+      "langs": ["en", "es", "it", "pt"],
+      "gz_file": "en-es-it-pt.tzf.gz",
+      "legacy": false
+    },
+    "fr-de.tzf": {
+      "name": "French, German",
+      "langs": ["fr", "de"],
+      "gz_file": "fr-de.tzf.gz",
+      "legacy": false
+    },
+    "ar.tzf": {
+      "name": "Arabic (standard + 11 dialects)",
+      "langs": [
+        "ar",
+        "ar-EG",
+        "ar-Levantine",
+        "ar-Gulf",
+        "ar-IQ",
+        "ar-MA",
+        "ar-DZ",
+        "ar-TN",
+        "ar-LY",
+        "ar-SD",
+        "ar-YE",
+        "ar-MR"
+      ],
+      "gz_file": "ar.tzf.gz",
+      "legacy": false
+    },
+    "zh.tzf": {
+      "name": "Chinese (Simplified, Traditional)",
+      "langs": ["zh-Hans", "zh-Hant"],
+      "gz_file": "zh.tzf.gz",
+      "legacy": false
+    },
+    "yue.tzf": {
+      "name": "Cantonese",
+      "langs": ["yue"],
+      "gz_file": "yue.tzf.gz",
+      "legacy": false
+    },
+    "hi-mr-ur.tzf": {
+      "name": "Hindi, Marathi, Urdu",
+      "langs": ["hi", "hi-Deva", "mr", "mr-Deva", "ur"],
+      "gz_file": "hi-mr-ur.tzf.gz",
+      "legacy": false
+    },
+    "bn.tzf": {
+      "name": "Bengali",
+      "langs": ["bn"],
+      "gz_file": "bn.tzf.gz",
+      "legacy": false
+    },
+    "gu-bn-pa-si-or-as.tzf": {
+      "name": "Gujarati, Bengali, Punjabi, Sinhala, Odia, Assamese",
+      "langs": ["gu", "bn", "pa", "si", "or", "as"],
+      "gz_file": "gu-bn-pa-si-or-as.tzf.gz",
+      "legacy": false
+    },
+    "ta-te-kn-ml.tzf": {
+      "name": "Tamil, Telugu, Kannada, Malayalam",
+      "langs": ["ta", "te", "kn", "ml"],
+      "gz_file": "ta-te-kn-ml.tzf.gz",
+      "legacy": false
+    },
+    "id-ms.tzf": {
+      "name": "Indonesian, Malay",
+      "langs": ["id", "ms"],
+      "gz_file": "id-ms.tzf.gz",
+      "legacy": false
+    },
+    "ja.tzf": {
+      "name": "Japanese (Standard, Hiragana, Katakana)",
+      "langs": ["ja", "ja-Hira", "ja-Kana"],
+      "gz_file": "ja.tzf.gz",
+      "legacy": false
+    },
+    "ko.tzf": {
+      "name": "Korean",
+      "langs": ["ko"],
+      "gz_file": "ko.tzf.gz",
+      "legacy": false
+    },
+    "vi.tzf": {
+      "name": "Vietnamese",
+      "langs": ["vi"],
+      "gz_file": "vi.tzf.gz",
+      "legacy": false
+    },
+    "th-lo.tzf": {
+      "name": "Thai, Lao",
+      "langs": ["th", "lo"],
+      "gz_file": "th-lo.tzf.gz",
+      "legacy": false
+    },
+    "en-km.tzf": {
+      "name": "Khmer (with English)",
+      "langs": ["en", "km"],
+      "gz_file": "en-km.tzf.gz",
+      "legacy": false
+    },
+    "my.tzf": {
+      "name": "Burmese",
+      "langs": ["my"],
+      "gz_file": "my.tzf.gz",
+      "legacy": false
+    },
+    "fa.tzf": {
+      "name": "Persian",
+      "langs": ["fa"],
+      "gz_file": "fa.tzf.gz",
+      "legacy": false
+    },
+    "en-fa.tzf": {
+      "name": "Persian + English (legacy)",
+      "langs": ["en", "fa"],
+      "gz_file": "en-fa.tzf.gz",
+      "legacy": true
+    },
+    "tr-az.tzf": {
+      "name": "Turkish, Azerbaijani",
+      "langs": ["tr", "az"],
+      "gz_file": "tr-az.tzf.gz",
+      "legacy": false
+    },
+    "he.tzf": {
+      "name": "Hebrew",
+      "langs": ["he"],
+      "gz_file": "he.tzf.gz",
+      "legacy": false
+    },
+    "pl-cs-sk.tzf": {
+      "name": "Polish, Czech, Slovak",
+      "langs": ["pl", "cs", "sk"],
+      "gz_file": "pl-cs-sk.tzf.gz",
+      "legacy": false
+    },
+    "bg-sr-hr-bs-sl-mk.tzf": {
+      "name": "Bulgarian, Serbian, Croatian, Bosnian, Slovenian, Macedonian",
+      "langs": ["bg", "sr", "sr_latn", "hr", "bs", "sl", "mk"],
+      "gz_file": "bg-sr-hr-bs-sl-mk.tzf.gz",
+      "legacy": false
+    },
+    "nl-sv-no-da-is-af.tzf": {
+      "name": "Dutch, Swedish, Norwegian, Danish, Icelandic, Afrikaans",
+      "langs": ["nl", "sv", "no-Bokmål", "no-Nynorsk", "da", "is", "af"],
+      "gz_file": "nl-sv-no-da-is-af.tzf.gz",
+      "legacy": false
+    },
+    "hu-fi-et.tzf": {
+      "name": "Hungarian, Finnish, Estonian",
+      "langs": ["hu", "fi", "et"],
+      "gz_file": "hu-fi-et.tzf.gz",
+      "legacy": false
+    },
+    "ro-sq.tzf": {
+      "name": "Romanian, Albanian",
+      "langs": ["ro", "sq"],
+      "gz_file": "ro-sq.tzf.gz",
+      "legacy": false
+    },
+    "el.tzf": {
+      "name": "Greek",
+      "langs": ["el"],
+      "gz_file": "el.tzf.gz",
+      "legacy": false
+    },
+    "ka-hy.tzf": {
+      "name": "Georgian, Armenian",
+      "langs": ["ka", "hy"],
+      "gz_file": "ka-hy.tzf.gz",
+      "legacy": false
+    },
+    "lt-lv.tzf": {
+      "name": "Lithuanian, Latvian",
+      "langs": ["lt", "lv"],
+      "gz_file": "lt-lv.tzf.gz",
+      "legacy": false
+    },
+    "kk-ky.tzf": {
+      "name": "Kazakh, Kyrgyz",
+      "langs": ["kk", "ky"],
+      "gz_file": "kk-ky.tzf.gz",
+      "legacy": false
+    },
+    "uz.tzf": {
+      "name": "Uzbek",
+      "langs": ["uz-Latn", "uz-Latin-Russian", "uz-Cyrl"],
+      "gz_file": "uz.tzf.gz",
+      "legacy": false
+    },
+    "ku.tzf": {
+      "name": "Kurdish (Kurmanji, Sorani)",
+      "langs": ["ku-Kurmanji", "ku-Sorani"],
+      "gz_file": "ku.tzf.gz",
+      "legacy": false
+    },
+    "tt-ba.tzf": {
+      "name": "Tatar, Bashkir",
+      "langs": ["tt", "ba"],
+      "gz_file": "tt-ba.tzf.gz",
+      "legacy": false
+    },
+    "mn.tzf": {
+      "name": "Mongolian",
+      "langs": ["mn"],
+      "gz_file": "mn.tzf.gz",
+      "legacy": false
+    },
+    "tg.tzf": {
+      "name": "Tajik",
+      "langs": ["tg"],
+      "gz_file": "tg.tzf.gz",
+      "legacy": false
+    },
+    "tk.tzf": {
+      "name": "Turkmen",
+      "langs": ["tk"],
+      "gz_file": "tk.tzf.gz",
+      "legacy": false
+    },
+    "am.tzf": {
+      "name": "Amharic",
+      "langs": ["am"],
+      "gz_file": "am.tzf.gz",
+      "legacy": false
+    },
+    "be.tzf": {
+      "name": "Belarusian",
+      "langs": ["be"],
+      "gz_file": "be.tzf.gz",
+      "legacy": false
+    }
+  },
+  "languages": {
+    "en": {
+      "pack": "en-ru-uk.tzf",
+      "fallback_packs": ["en-es-it-pt.tzf", "en-km.tzf", "en-fa.tzf"],
+      "model_lang": "en",
+      "iso639_1": "en",
+      "iso639_3": "eng",
+      "name": "English",
+      "tinylid_candidate": true,
+      "aliases": ["english", "eng", "en-us", "en-gb", "en-au", "en-ca", "en-nz", "en-in"]
+    },
+    "ru": {
+      "pack": "en-ru-uk.tzf",
+      "fallback_packs": [],
+      "model_lang": "ru",
+      "iso639_1": "ru",
+      "iso639_3": "rus",
+      "name": "Russian",
+      "tinylid_candidate": true,
+      "aliases": ["russian", "rus", "ru-ru", "русский"]
+    },
+    "uk": {
+      "pack": "en-ru-uk.tzf",
+      "fallback_packs": [],
+      "model_lang": "uk",
+      "iso639_1": "uk",
+      "iso639_3": "ukr",
+      "name": "Ukrainian",
+      "tinylid_candidate": true,
+      "aliases": ["ukrainian", "ukr", "uk-ua", "українська"]
+    },
+    "es": {
+      "pack": "en-es-it-pt.tzf",
+      "fallback_packs": [],
+      "model_lang": "es",
+      "iso639_1": "es",
+      "iso639_3": "spa",
+      "name": "Spanish",
+      "tinylid_candidate": true,
+      "aliases": ["spanish", "castilian", "spa", "es-es", "es-mx", "es-419", "es-ar", "es-co", "español"]
+    },
+    "it": {
+      "pack": "en-es-it-pt.tzf",
+      "fallback_packs": [],
+      "model_lang": "it",
+      "iso639_1": "it",
+      "iso639_3": "ita",
+      "name": "Italian",
+      "tinylid_candidate": true,
+      "aliases": ["italian", "ita", "it-it", "italiano"]
+    },
+    "pt": {
+      "pack": "en-es-it-pt.tzf",
+      "fallback_packs": [],
+      "model_lang": "pt",
+      "iso639_1": "pt",
+      "iso639_3": "por",
+      "name": "Portuguese",
+      "tinylid_candidate": true,
+      "aliases": ["portuguese", "por", "pt-br", "pt-pt", "português"]
+    },
+    "fr": {
+      "pack": "fr-de.tzf",
+      "fallback_packs": [],
+      "model_lang": "fr",
+      "iso639_1": "fr",
+      "iso639_3": "fra",
+      "name": "French",
+      "tinylid_candidate": true,
+      "aliases": ["french", "fra", "fre", "fr-fr", "fr-ca", "fr-be", "fr-ch", "français", "francais"]
+    },
+    "de": {
+      "pack": "fr-de.tzf",
+      "fallback_packs": [],
+      "model_lang": "de",
+      "iso639_1": "de",
+      "iso639_3": "deu",
+      "name": "German",
+      "tinylid_candidate": true,
+      "aliases": ["german", "deu", "ger", "de-de", "de-at", "de-ch", "deutsch"]
+    },
+    "ar": {
+      "pack": "ar.tzf",
+      "fallback_packs": [],
+      "model_lang": "ar",
+      "iso639_1": "ar",
+      "iso639_3": "ara",
+      "name": "Arabic",
+      "tinylid_candidate": true,
+      "aliases": ["arabic", "ara", "arb", "modern standard arabic", "العربية"]
+    },
+    "zh": {
+      "pack": "zh.tzf",
+      "fallback_packs": [],
+      "model_lang": "zh-Hans",
+      "iso639_1": "zh",
+      "iso639_3": "zho",
+      "name": "Chinese (Simplified)",
+      "tinylid_candidate": true,
+      "aliases": ["chinese", "mandarin", "zho", "chi", "cmn", "zh-cn", "zh-sg", "zh-hans", "simplified chinese", "中文", "普通话"]
+    },
+    "yue": {
+      "pack": "yue.tzf",
+      "fallback_packs": [],
+      "model_lang": "yue",
+      "iso639_1": null,
+      "iso639_3": "yue",
+      "name": "Cantonese",
+      "tinylid_candidate": true,
+      "aliases": ["cantonese", "zh-hk", "zh-yue", "廣東話", "粤语"]
+    },
+    "hi": {
+      "pack": "hi-mr-ur.tzf",
+      "fallback_packs": [],
+      "model_lang": "hi",
+      "iso639_1": "hi",
+      "iso639_3": "hin",
+      "name": "Hindi",
+      "tinylid_candidate": true,
+      "aliases": ["hindi", "hin", "hi-in", "हिन्दी"]
+    },
+    "mr": {
+      "pack": "hi-mr-ur.tzf",
+      "fallback_packs": [],
+      "model_lang": "mr",
+      "iso639_1": "mr",
+      "iso639_3": "mar",
+      "name": "Marathi",
+      "tinylid_candidate": true,
+      "aliases": ["marathi", "mar", "mr-in", "मराठी"]
+    },
+    "ur": {
+      "pack": "hi-mr-ur.tzf",
+      "fallback_packs": [],
+      "model_lang": "ur",
+      "iso639_1": "ur",
+      "iso639_3": "urd",
+      "name": "Urdu",
+      "tinylid_candidate": true,
+      "aliases": ["urdu", "urd", "ur-pk", "ur-in", "اردو"]
+    },
+    "bn": {
+      "pack": "bn.tzf",
+      "fallback_packs": ["gu-bn-pa-si-or-as.tzf"],
+      "model_lang": "bn",
+      "iso639_1": "bn",
+      "iso639_3": "ben",
+      "name": "Bengali",
+      "tinylid_candidate": true,
+      "aliases": ["bengali", "bangla", "ben", "bn-bd", "bn-in", "বাংলা"]
+    },
+    "gu": {
+      "pack": "gu-bn-pa-si-or-as.tzf",
+      "fallback_packs": [],
+      "model_lang": "gu",
+      "iso639_1": "gu",
+      "iso639_3": "guj",
+      "name": "Gujarati",
+      "tinylid_candidate": true,
+      "aliases": ["gujarati", "guj", "gu-in", "ગુજરાતી"]
+    },
+    "pa": {
+      "pack": "gu-bn-pa-si-or-as.tzf",
+      "fallback_packs": [],
+      "model_lang": "pa",
+      "iso639_1": "pa",
+      "iso639_3": "pan",
+      "name": "Punjabi",
+      "tinylid_candidate": true,
+      "aliases": ["punjabi", "panjabi", "pan", "pa-in", "pa-pk", "ਪੰਜਾਬੀ"]
+    },
+    "si": {
+      "pack": "gu-bn-pa-si-or-as.tzf",
+      "fallback_packs": [],
+      "model_lang": "si",
+      "iso639_1": "si",
+      "iso639_3": "sin",
+      "name": "Sinhala",
+      "tinylid_candidate": true,
+      "aliases": ["sinhala", "sinhalese", "sin", "si-lk", "සිංහල"]
+    },
+    "or": {
+      "pack": "gu-bn-pa-si-or-as.tzf",
+      "fallback_packs": [],
+      "model_lang": "or",
+      "iso639_1": "or",
+      "iso639_3": "ori",
+      "name": "Odia",
+      "tinylid_candidate": true,
+      "aliases": ["odia", "oriya", "ori", "ory", "or-in", "ଓଡ଼ିଆ"]
+    },
+    "as": {
+      "pack": "gu-bn-pa-si-or-as.tzf",
+      "fallback_packs": [],
+      "model_lang": "as",
+      "iso639_1": "as",
+      "iso639_3": "asm",
+      "name": "Assamese",
+      "tinylid_candidate": true,
+      "aliases": ["assamese", "asm", "as-in", "অসমীয়া"]
+    },
+    "ta": {
+      "pack": "ta-te-kn-ml.tzf",
+      "fallback_packs": [],
+      "model_lang": "ta",
+      "iso639_1": "ta",
+      "iso639_3": "tam",
+      "name": "Tamil",
+      "tinylid_candidate": true,
+      "aliases": ["tamil", "tam", "ta-in", "ta-lk", "தமிழ்"]
+    },
+    "te": {
+      "pack": "ta-te-kn-ml.tzf",
+      "fallback_packs": [],
+      "model_lang": "te",
+      "iso639_1": "te",
+      "iso639_3": "tel",
+      "name": "Telugu",
+      "tinylid_candidate": true,
+      "aliases": ["telugu", "tel", "te-in", "తెలుగు"]
+    },
+    "kn": {
+      "pack": "ta-te-kn-ml.tzf",
+      "fallback_packs": [],
+      "model_lang": "kn",
+      "iso639_1": "kn",
+      "iso639_3": "kan",
+      "name": "Kannada",
+      "tinylid_candidate": true,
+      "aliases": ["kannada", "kan", "kn-in", "ಕನ್ನಡ"]
+    },
+    "ml": {
+      "pack": "ta-te-kn-ml.tzf",
+      "fallback_packs": [],
+      "model_lang": "ml",
+      "iso639_1": "ml",
+      "iso639_3": "mal",
+      "name": "Malayalam",
+      "tinylid_candidate": true,
+      "aliases": ["malayalam", "mal", "ml-in", "മലയാളം"]
+    },
+    "id": {
+      "pack": "id-ms.tzf",
+      "fallback_packs": [],
+      "model_lang": "id",
+      "iso639_1": "id",
+      "iso639_3": "ind",
+      "name": "Indonesian",
+      "tinylid_candidate": true,
+      "aliases": ["indonesian", "ind", "in", "id-id", "bahasa indonesia"]
+    },
+    "ms": {
+      "pack": "id-ms.tzf",
+      "fallback_packs": [],
+      "model_lang": "ms",
+      "iso639_1": "ms",
+      "iso639_3": "msa",
+      "name": "Malay",
+      "tinylid_candidate": true,
+      "aliases": ["malay", "msa", "may", "zsm", "ms-my", "bahasa melayu"]
+    },
+    "ja": {
+      "pack": "ja.tzf",
+      "fallback_packs": [],
+      "model_lang": "ja",
+      "iso639_1": "ja",
+      "iso639_3": "jpn",
+      "name": "Japanese",
+      "tinylid_candidate": true,
+      "aliases": ["japanese", "jpn", "jp", "ja-jp", "日本語"]
+    },
+    "ko": {
+      "pack": "ko.tzf",
+      "fallback_packs": [],
+      "model_lang": "ko",
+      "iso639_1": "ko",
+      "iso639_3": "kor",
+      "name": "Korean",
+      "tinylid_candidate": true,
+      "aliases": ["korean", "kor", "ko-kr", "한국어"]
+    },
+    "vi": {
+      "pack": "vi.tzf",
+      "fallback_packs": [],
+      "model_lang": "vi",
+      "iso639_1": "vi",
+      "iso639_3": "vie",
+      "name": "Vietnamese",
+      "tinylid_candidate": true,
+      "aliases": ["vietnamese", "vie", "vi-vn", "tiếng việt"]
+    },
+    "th": {
+      "pack": "th-lo.tzf",
+      "fallback_packs": [],
+      "model_lang": "th",
+      "iso639_1": "th",
+      "iso639_3": "tha",
+      "name": "Thai",
+      "tinylid_candidate": true,
+      "aliases": ["thai", "tha", "th-th", "ไทย"]
+    },
+    "lo": {
+      "pack": "th-lo.tzf",
+      "fallback_packs": [],
+      "model_lang": "lo",
+      "iso639_1": "lo",
+      "iso639_3": "lao",
+      "name": "Lao",
+      "tinylid_candidate": true,
+      "aliases": ["lao", "laotian", "lo-la", "ລາວ"]
+    },
+    "km": {
+      "pack": "en-km.tzf",
+      "fallback_packs": [],
+      "model_lang": "km",
+      "iso639_1": "km",
+      "iso639_3": "khm",
+      "name": "Khmer",
+      "tinylid_candidate": true,
+      "aliases": ["khmer", "cambodian", "khm", "km-kh", "ខ្មែរ"]
+    },
+    "my": {
+      "pack": "my.tzf",
+      "fallback_packs": [],
+      "model_lang": "my",
+      "iso639_1": "my",
+      "iso639_3": "mya",
+      "name": "Burmese",
+      "tinylid_candidate": true,
+      "aliases": ["burmese", "myanmar", "mya", "bur", "my-mm", "မြန်မာ"]
+    },
+    "fa": {
+      "pack": "fa.tzf",
+      "fallback_packs": ["en-fa.tzf"],
+      "model_lang": "fa",
+      "iso639_1": "fa",
+      "iso639_3": "fas",
+      "name": "Persian",
+      "tinylid_candidate": true,
+      "aliases": ["persian", "farsi", "fas", "per", "pes", "prs", "dari", "fa-ir", "فارسی"]
+    },
+    "tr": {
+      "pack": "tr-az.tzf",
+      "fallback_packs": [],
+      "model_lang": "tr",
+      "iso639_1": "tr",
+      "iso639_3": "tur",
+      "name": "Turkish",
+      "tinylid_candidate": true,
+      "aliases": ["turkish", "tur", "tr-tr", "türkçe"]
+    },
+    "az": {
+      "pack": "tr-az.tzf",
+      "fallback_packs": [],
+      "model_lang": "az",
+      "iso639_1": "az",
+      "iso639_3": "aze",
+      "name": "Azerbaijani",
+      "tinylid_candidate": true,
+      "aliases": ["azerbaijani", "azeri", "aze", "azj", "az-az", "azərbaycan", "azərbaycan dili"]
+    },
+    "he": {
+      "pack": "he.tzf",
+      "fallback_packs": [],
+      "model_lang": "he",
+      "iso639_1": "he",
+      "iso639_3": "heb",
+      "name": "Hebrew",
+      "tinylid_candidate": true,
+      "aliases": ["hebrew", "heb", "iw", "he-il", "עברית"]
+    },
+    "pl": {
+      "pack": "pl-cs-sk.tzf",
+      "fallback_packs": [],
+      "model_lang": "pl",
+      "iso639_1": "pl",
+      "iso639_3": "pol",
+      "name": "Polish",
+      "tinylid_candidate": true,
+      "aliases": ["polish", "pol", "pl-pl", "polski"]
+    },
+    "cs": {
+      "pack": "pl-cs-sk.tzf",
+      "fallback_packs": [],
+      "model_lang": "cs",
+      "iso639_1": "cs",
+      "iso639_3": "ces",
+      "name": "Czech",
+      "tinylid_candidate": true,
+      "aliases": ["czech", "ces", "cze", "cs-cz", "čeština"]
+    },
+    "sk": {
+      "pack": "pl-cs-sk.tzf",
+      "fallback_packs": [],
+      "model_lang": "sk",
+      "iso639_1": "sk",
+      "iso639_3": "slk",
+      "name": "Slovak",
+      "tinylid_candidate": true,
+      "aliases": ["slovak", "slk", "slo", "sk-sk", "slovenčina"]
+    },
+    "bg": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "bg",
+      "iso639_1": "bg",
+      "iso639_3": "bul",
+      "name": "Bulgarian",
+      "tinylid_candidate": true,
+      "aliases": ["bulgarian", "bul", "bg-bg", "български"]
+    },
+    "sr": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "sr",
+      "iso639_1": "sr",
+      "iso639_3": "srp",
+      "name": "Serbian",
+      "tinylid_candidate": true,
+      "aliases": ["serbian", "srp", "sr-rs", "sr-cyrl", "српски"]
+    },
+    "hr": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "hr",
+      "iso639_1": "hr",
+      "iso639_3": "hrv",
+      "name": "Croatian",
+      "tinylid_candidate": true,
+      "aliases": ["croatian", "hrv", "hr-hr", "hrvatski"]
+    },
+    "bs": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "bs",
+      "iso639_1": "bs",
+      "iso639_3": "bos",
+      "name": "Bosnian",
+      "tinylid_candidate": true,
+      "aliases": ["bosnian", "bos", "bs-ba", "bosanski"]
+    },
+    "sl": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "sl",
+      "iso639_1": "sl",
+      "iso639_3": "slv",
+      "name": "Slovenian",
+      "tinylid_candidate": true,
+      "aliases": ["slovenian", "slovene", "slv", "sl-si", "slovenščina"]
+    },
+    "mk": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "fallback_packs": [],
+      "model_lang": "mk",
+      "iso639_1": "mk",
+      "iso639_3": "mkd",
+      "name": "Macedonian",
+      "tinylid_candidate": true,
+      "aliases": ["macedonian", "mkd", "mac", "mk-mk", "македонски"]
+    },
+    "nl": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "nl",
+      "iso639_1": "nl",
+      "iso639_3": "nld",
+      "name": "Dutch",
+      "tinylid_candidate": true,
+      "aliases": ["dutch", "flemish", "nld", "dut", "nl-nl", "nl-be", "nederlands"]
+    },
+    "sv": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "sv",
+      "iso639_1": "sv",
+      "iso639_3": "swe",
+      "name": "Swedish",
+      "tinylid_candidate": true,
+      "aliases": ["swedish", "swe", "sv-se", "svenska"]
+    },
+    "no": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "no-Bokmål",
+      "iso639_1": "no",
+      "iso639_3": "nor",
+      "name": "Norwegian (Bokmål)",
+      "tinylid_candidate": true,
+      "aliases": ["norwegian", "bokmal", "bokmål", "nb", "nob", "nor", "no-no", "nb-no", "no-bokmal", "no-bokmål", "norsk"]
+    },
+    "nn": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "no-Nynorsk",
+      "iso639_1": "nn",
+      "iso639_3": "nno",
+      "name": "Norwegian (Nynorsk)",
+      "tinylid_candidate": false,
+      "aliases": ["nynorsk", "norwegian nynorsk", "nno", "nn-no", "no-nynorsk"]
+    },
+    "da": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "da",
+      "iso639_1": "da",
+      "iso639_3": "dan",
+      "name": "Danish",
+      "tinylid_candidate": true,
+      "aliases": ["danish", "dan", "da-dk", "dansk"]
+    },
+    "is": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "is",
+      "iso639_1": "is",
+      "iso639_3": "isl",
+      "name": "Icelandic",
+      "tinylid_candidate": true,
+      "aliases": ["icelandic", "isl", "ice", "is-is", "íslenska"]
+    },
+    "af": {
+      "pack": "nl-sv-no-da-is-af.tzf",
+      "fallback_packs": [],
+      "model_lang": "af",
+      "iso639_1": "af",
+      "iso639_3": "afr",
+      "name": "Afrikaans",
+      "tinylid_candidate": true,
+      "aliases": ["afrikaans", "afr", "af-za"]
+    },
+    "hu": {
+      "pack": "hu-fi-et.tzf",
+      "fallback_packs": [],
+      "model_lang": "hu",
+      "iso639_1": "hu",
+      "iso639_3": "hun",
+      "name": "Hungarian",
+      "tinylid_candidate": true,
+      "aliases": ["hungarian", "hun", "hu-hu", "magyar"]
+    },
+    "fi": {
+      "pack": "hu-fi-et.tzf",
+      "fallback_packs": [],
+      "model_lang": "fi",
+      "iso639_1": "fi",
+      "iso639_3": "fin",
+      "name": "Finnish",
+      "tinylid_candidate": true,
+      "aliases": ["finnish", "fin", "fi-fi", "suomi"]
+    },
+    "et": {
+      "pack": "hu-fi-et.tzf",
+      "fallback_packs": [],
+      "model_lang": "et",
+      "iso639_1": "et",
+      "iso639_3": "est",
+      "name": "Estonian",
+      "tinylid_candidate": true,
+      "aliases": ["estonian", "est", "et-ee", "eesti"]
+    },
+    "ro": {
+      "pack": "ro-sq.tzf",
+      "fallback_packs": [],
+      "model_lang": "ro",
+      "iso639_1": "ro",
+      "iso639_3": "ron",
+      "name": "Romanian",
+      "tinylid_candidate": true,
+      "aliases": ["romanian", "moldovan", "ron", "rum", "mo", "ro-ro", "română"]
+    },
+    "sq": {
+      "pack": "ro-sq.tzf",
+      "fallback_packs": [],
+      "model_lang": "sq",
+      "iso639_1": "sq",
+      "iso639_3": "sqi",
+      "name": "Albanian",
+      "tinylid_candidate": true,
+      "aliases": ["albanian", "sqi", "alb", "sq-al", "shqip"]
+    },
+    "el": {
+      "pack": "el.tzf",
+      "fallback_packs": [],
+      "model_lang": "el",
+      "iso639_1": "el",
+      "iso639_3": "ell",
+      "name": "Greek",
+      "tinylid_candidate": true,
+      "aliases": ["greek", "ell", "gre", "el-gr", "ελληνικά"]
+    },
+    "ka": {
+      "pack": "ka-hy.tzf",
+      "fallback_packs": [],
+      "model_lang": "ka",
+      "iso639_1": "ka",
+      "iso639_3": "kat",
+      "name": "Georgian",
+      "tinylid_candidate": true,
+      "aliases": ["georgian", "kat", "geo", "ka-ge", "ქართული"]
+    },
+    "hy": {
+      "pack": "ka-hy.tzf",
+      "fallback_packs": [],
+      "model_lang": "hy",
+      "iso639_1": "hy",
+      "iso639_3": "hye",
+      "name": "Armenian",
+      "tinylid_candidate": true,
+      "aliases": ["armenian", "hye", "arm", "hy-am", "հայերեն"]
+    },
+    "lt": {
+      "pack": "lt-lv.tzf",
+      "fallback_packs": [],
+      "model_lang": "lt",
+      "iso639_1": "lt",
+      "iso639_3": "lit",
+      "name": "Lithuanian",
+      "tinylid_candidate": true,
+      "aliases": ["lithuanian", "lit", "lt-lt", "lietuvių"]
+    },
+    "lv": {
+      "pack": "lt-lv.tzf",
+      "fallback_packs": [],
+      "model_lang": "lv",
+      "iso639_1": "lv",
+      "iso639_3": "lav",
+      "name": "Latvian",
+      "tinylid_candidate": true,
+      "aliases": ["latvian", "lav", "lv-lv", "latviešu"]
+    },
+    "kk": {
+      "pack": "kk-ky.tzf",
+      "fallback_packs": [],
+      "model_lang": "kk",
+      "iso639_1": "kk",
+      "iso639_3": "kaz",
+      "name": "Kazakh",
+      "tinylid_candidate": true,
+      "aliases": ["kazakh", "kaz", "kk-kz", "қазақша"]
+    },
+    "ky": {
+      "pack": "kk-ky.tzf",
+      "fallback_packs": [],
+      "model_lang": "ky",
+      "iso639_1": "ky",
+      "iso639_3": "kir",
+      "name": "Kyrgyz",
+      "tinylid_candidate": true,
+      "aliases": ["kyrgyz", "kirghiz", "kir", "ky-kg", "кыргызча"]
+    },
+    "uz": {
+      "pack": "uz.tzf",
+      "fallback_packs": [],
+      "model_lang": "uz-Latn",
+      "iso639_1": "uz",
+      "iso639_3": "uzb",
+      "name": "Uzbek (Latin)",
+      "tinylid_candidate": true,
+      "aliases": ["uzbek", "uzb", "uz-uz", "uz-latn", "uzbek latin", "oʻzbekcha"]
+    },
+    "ku-Kurmanji": {
+      "pack": "ku.tzf",
+      "fallback_packs": [],
+      "model_lang": "ku-Kurmanji",
+      "iso639_1": "ku",
+      "iso639_3": "kmr",
+      "name": "Kurdish (Kurmanji)",
+      "tinylid_candidate": true,
+      "aliases": ["ku", "kur", "kmr", "kurdish", "kurmanji", "northern kurdish", "kurdî", "kurmancî"]
+    },
+    "ku-Sorani": {
+      "pack": "ku.tzf",
+      "fallback_packs": [],
+      "model_lang": "ku-Sorani",
+      "iso639_1": null,
+      "iso639_3": "ckb",
+      "name": "Kurdish (Sorani)",
+      "tinylid_candidate": true,
+      "aliases": ["ckb", "sorani", "central kurdish", "کوردیی ناوەندی"]
+    },
+    "tt": {
+      "pack": "tt-ba.tzf",
+      "fallback_packs": [],
+      "model_lang": "tt",
+      "iso639_1": "tt",
+      "iso639_3": "tat",
+      "name": "Tatar",
+      "tinylid_candidate": true,
+      "aliases": ["tatar", "tat", "tt-ru", "татарча"]
+    },
+    "ba": {
+      "pack": "tt-ba.tzf",
+      "fallback_packs": [],
+      "model_lang": "ba",
+      "iso639_1": "ba",
+      "iso639_3": "bak",
+      "name": "Bashkir",
+      "tinylid_candidate": true,
+      "aliases": ["bashkir", "bak", "ba-ru", "башҡортса"]
+    },
+    "mn": {
+      "pack": "mn.tzf",
+      "fallback_packs": [],
+      "model_lang": "mn",
+      "iso639_1": "mn",
+      "iso639_3": "mon",
+      "name": "Mongolian",
+      "tinylid_candidate": true,
+      "aliases": ["mongolian", "mon", "mn-mn", "монгол"]
+    },
+    "tg": {
+      "pack": "tg.tzf",
+      "fallback_packs": [],
+      "model_lang": "tg",
+      "iso639_1": "tg",
+      "iso639_3": "tgk",
+      "name": "Tajik",
+      "tinylid_candidate": true,
+      "aliases": ["tajik", "tgk", "tg-tj", "тоҷикӣ"]
+    },
+    "tk": {
+      "pack": "tk.tzf",
+      "fallback_packs": [],
+      "model_lang": "tk",
+      "iso639_1": "tk",
+      "iso639_3": "tuk",
+      "name": "Turkmen",
+      "tinylid_candidate": true,
+      "aliases": ["turkmen", "tuk", "tk-tm", "türkmençe"]
+    },
+    "am": {
+      "pack": "am.tzf",
+      "fallback_packs": [],
+      "model_lang": "am",
+      "iso639_1": "am",
+      "iso639_3": "amh",
+      "name": "Amharic",
+      "tinylid_candidate": true,
+      "aliases": ["amharic", "amh", "am-et", "አማርኛ"]
+    },
+    "be": {
+      "pack": "be.tzf",
+      "fallback_packs": [],
+      "model_lang": "be",
+      "iso639_1": "be",
+      "iso639_3": "bel",
+      "name": "Belarusian",
+      "tinylid_candidate": true,
+      "aliases": ["belarusian", "bel", "be-by", "беларуская"]
+    }
+  },
+  "variants": {
+    "zh-Hant": {
+      "pack": "zh.tzf",
+      "model_lang": "zh-Hant",
+      "base": "zh",
+      "name": "Chinese (Traditional)",
+      "aliases": ["zh-tw", "zh-mo", "traditional chinese"]
+    },
+    "sr_latn": {
+      "pack": "bg-sr-hr-bs-sl-mk.tzf",
+      "model_lang": "sr_latn",
+      "base": "sr",
+      "name": "Serbian (Latin)",
+      "aliases": ["sr-latn", "serbian latin", "srpski latinica"]
+    },
+    "uz-Cyrl": {
+      "pack": "uz.tzf",
+      "model_lang": "uz-Cyrl",
+      "base": "uz",
+      "name": "Uzbek (Cyrillic)",
+      "aliases": ["uz_cyrl", "uzbek cyrillic"]
+    },
+    "uz-Latin-Russian": {
+      "pack": "uz.tzf",
+      "model_lang": "uz-Latin-Russian",
+      "base": "uz",
+      "name": "Uzbek (Mixed)",
+      "aliases": ["uz-mixed", "uzbek mixed"]
+    },
+    "ja-Hira": {
+      "pack": "ja.tzf",
+      "model_lang": "ja-Hira",
+      "base": "ja",
+      "name": "Japanese (Hiragana)",
+      "aliases": ["hiragana", "japanese hiragana"]
+    },
+    "ja-Kana": {
+      "pack": "ja.tzf",
+      "model_lang": "ja-Kana",
+      "base": "ja",
+      "name": "Japanese (Katakana)",
+      "aliases": ["katakana", "japanese katakana"]
+    },
+    "hi-Deva": {
+      "pack": "hi-mr-ur.tzf",
+      "model_lang": "hi-Deva",
+      "base": "hi",
+      "name": "Hindi (Pure Devanagari)",
+      "aliases": ["hi_deva", "hindi devanagari"]
+    },
+    "mr-Deva": {
+      "pack": "hi-mr-ur.tzf",
+      "model_lang": "mr-Deva",
+      "base": "mr",
+      "name": "Marathi (Pure Devanagari)",
+      "aliases": ["mr_deva", "marathi devanagari"]
+    },
+    "ar-EG": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-EG",
+      "base": "ar",
+      "name": "Arabic (Egyptian)",
+      "aliases": ["arz", "egyptian", "egyptian arabic"]
+    },
+    "ar-Levantine": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-Levantine",
+      "base": "ar",
+      "name": "Arabic (Levantine)",
+      "aliases": ["apc", "levantine", "levantine arabic", "ar-lb", "ar-sy", "ar-jo", "ar-ps"]
+    },
+    "ar-Gulf": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-Gulf",
+      "base": "ar",
+      "name": "Arabic (Gulf)",
+      "aliases": ["afb", "gulf", "gulf arabic", "ar-sa", "ar-ae", "ar-kw", "ar-qa", "ar-bh", "ar-om"]
+    },
+    "ar-IQ": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-IQ",
+      "base": "ar",
+      "name": "Arabic (Iraqi)",
+      "aliases": ["acm", "iraqi", "iraqi arabic"]
+    },
+    "ar-MA": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-MA",
+      "base": "ar",
+      "name": "Arabic (Moroccan)",
+      "aliases": ["ary", "moroccan", "moroccan arabic", "darija"]
+    },
+    "ar-DZ": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-DZ",
+      "base": "ar",
+      "name": "Arabic (Algerian)",
+      "aliases": ["arq", "algerian", "algerian arabic"]
+    },
+    "ar-TN": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-TN",
+      "base": "ar",
+      "name": "Arabic (Tunisian)",
+      "aliases": ["aeb", "tunisian", "tunisian arabic"]
+    },
+    "ar-LY": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-LY",
+      "base": "ar",
+      "name": "Arabic (Libyan)",
+      "aliases": ["ayl", "libyan", "libyan arabic"]
+    },
+    "ar-SD": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-SD",
+      "base": "ar",
+      "name": "Arabic (Sudanese)",
+      "aliases": ["apd", "sudanese", "sudanese arabic"]
+    },
+    "ar-YE": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-YE",
+      "base": "ar",
+      "name": "Arabic (Yemeni)",
+      "aliases": ["ayn", "yemeni", "yemeni arabic"]
+    },
+    "ar-MR": {
+      "pack": "ar.tzf",
+      "model_lang": "ar-MR",
+      "base": "ar",
+      "name": "Arabic (Mauritanian / Hassaniya)",
+      "aliases": ["mey", "mauritanian", "hassaniya", "hassaniya arabic"]
+    }
+  }
+}

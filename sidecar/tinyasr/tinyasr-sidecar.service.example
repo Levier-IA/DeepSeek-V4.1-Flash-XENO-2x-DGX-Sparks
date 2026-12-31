@@ -1,0 +1,36 @@
+# Portable systemd --user unit template for the 75-language tinyasr ARM64 CPU Sidecar (:18960)
+#
+# Install:
+#   mkdir -p ~/.config/systemd/user
+#   cp sidecar/tinyasr/tinyasr-sidecar.service.example ~/.config/systemd/user/tinyasr-sidecar.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now tinyasr-sidecar.service
+#   systemctl --user status tinyasr-sidecar.service
+
+[Unit]
+Description=tinyasr 75-Language ARM64 CPU Audio Sidecar (:18960 -> LLM :8888)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/tinyasr-sidecar
+ExecStart=/usr/bin/python3 %h/tinyasr-sidecar/tinyasr_server.py
+Environment=CUDA_VISIBLE_DEVICES=
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TINYASR_LIB_PATH=%h/tinyasr-sidecar/libtinyasr.so
+Environment=TINYASR_MODELS_DIR=%h/models/tinyasr
+Environment=TINYASR_LANG_MAP_PATH=%h/tinyasr-sidecar/tinyasr_lang_map.json
+Environment=TINYASR_HOST=127.0.0.1
+Environment=TINYASR_PORT=18960
+Environment=TINYASR_MAX_LOADED_MODELS=3
+Environment=TINYASR_THREADS=4
+Environment=TINYASR_MAX_AUDIO_SECONDS=1800
+Environment=TINYASR_UPSTREAM_LLM_URL=http://127.0.0.1:8888
+MemoryMax=768M
+MemorySwapMax=0
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
